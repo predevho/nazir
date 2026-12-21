@@ -40,7 +40,7 @@ export default async function PeoplePage({
         설명만 제목 쪽으로 12px 붙이고(mt 16 → 4), 그만큼 아래를 채워 탭 자리는 그대로 둔다.
       */}
       {site.peopleIntro && (
-        <MarkdownText className="mx-auto mt-1 max-w-[720px] pb-3 text-center font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
+        <MarkdownText className="mx-auto mt-1 max-w-[720px] pb-3 text-center break-keep font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
           {site.peopleIntro}
         </MarkdownText>
       )}

@@ -28,7 +28,7 @@ export function LandingCards({ cards }: { cards: LandingCard[] }) {
               style={{ backgroundImage: `url(${c.icon})` }}
             />
             <span className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center xl:flex-none xl:gap-2">
-              <span className="font-heir text-[22px] leading-tight xl:text-[25px]">{c.title}</span>
+              <span className="break-keep font-heir text-[22px] leading-tight xl:text-[25px]">{c.title}</span>
               {/*
                 부제는 어절 단위로만 끊고 두 줄이 되면 길이를 고르게 나눈다.
                 가운뎃점은 앞말에 붙여 줄 첫머리에 오지 않게 한다. 카드가 가장 좁은

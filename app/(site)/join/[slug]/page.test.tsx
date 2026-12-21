@@ -57,6 +57,13 @@ describe('JoinSectionPage', () => {
     }
   });
 
+  it('소개·성구·안내는 단어 중간에서 끊지 않고, 계좌번호는 한 줄을 지킨다', async () => {
+    const { container } = await show('support');
+    expect(container.querySelector('header .font-desc')).toHaveClass('break-keep');
+    expect(container.querySelector('blockquote p')).toHaveClass('break-keep');
+    expect(screen.getByText('3333-23-3584437')).toHaveClass('whitespace-nowrap');
+  });
+
   it('404s on an unknown slug', async () => {
     await expect(show('nope')).rejects.toThrow('NEXT_NOT_FOUND');
   });

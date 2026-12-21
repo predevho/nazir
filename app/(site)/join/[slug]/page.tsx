@@ -66,11 +66,11 @@ export default async function JoinSectionPage({ params }: { params: Promise<{ sl
                 label="후원과 기도"
               />
             </div>
-            <MarkdownText className="mt-4 max-w-[586px] font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
+            <MarkdownText className="mt-4 max-w-[586px] break-keep font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
               {intro}
             </MarkdownText>
             <blockquote className="mt-8 m-0 border-0">
-              <p className="whitespace-pre-line font-heir text-[15px] leading-[2] text-ds-text/70">
+              <p className="whitespace-pre-line break-keep font-heir text-[15px] leading-[2] text-ds-text/70">
                 {site.joinVerse}
               </p>
               <cite className="mt-1 block font-heir text-[15px] not-italic text-ds-text/50">
@@ -83,7 +83,7 @@ export default async function JoinSectionPage({ params }: { params: Promise<{ sl
             {section.slug === 'support' && (
               <div className="rounded-lg border-[0.5px] border-ds-key2/30 bg-gradient-to-b from-ds-panel to-ds-bg p-[clamp(24px,4vw,44px)]">
                 <h2 className="font-heir text-[26px] leading-none text-ds-key2">후원 안내</h2>
-                <MarkdownText className="mt-6 font-heir text-[15px] leading-[2] text-ds-text/80">
+                <MarkdownText className="mt-6 break-keep font-heir text-[15px] leading-[2] text-ds-text/80">
                   {site.supportIntro}
                 </MarkdownText>
                 <a
@@ -97,7 +97,7 @@ export default async function JoinSectionPage({ params }: { params: Promise<{ sl
 
                 <div className="mt-7 rounded-sm border border-dashed border-ds-key2/40 p-6">
                   <p className="font-heir text-[13px] leading-none text-ds-text/60">{site.accountBank}</p>
-                  <p className="mt-3 font-heir text-[clamp(22px,3vw,30px)] leading-none text-ds-text">
+                  <p className="mt-3 whitespace-nowrap font-heir text-[clamp(22px,3vw,30px)] leading-none max-[359px]:text-[20px] text-ds-text">
                     {site.accountNumber}
                   </p>
                   <p className="mt-3 font-heir text-[13px] leading-none text-ds-text/60">

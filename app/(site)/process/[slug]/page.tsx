@@ -68,7 +68,7 @@ export default async function ProcessSectionPage({
                 label="제작 과정"
               />
             </div>
-            <MarkdownText className="mt-4 max-w-[586px] font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
+            <MarkdownText className="mt-4 max-w-[586px] break-keep font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
               {intro}
             </MarkdownText>
           </header>
