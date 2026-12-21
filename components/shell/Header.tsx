@@ -11,6 +11,8 @@ const isActive = (pathname: string, to: string) =>
 /**
  * 시안 규격
  * - 데스크톱: 높이 80px, 메뉴 그룹 gap 48px, CTA 144×37
+ * - 메뉴 글자 18px, 활성 메뉴는 밑줄 없이 금색으로만 표시한다 (12/10 확정)
+ * - CTA는 홈 카드와 같은 ds-key2-fill 배경에 모서리 8px (12/10 확정)
  * - 모바일(390): 높이 56px, 로고 + 햄버거만 두고 메뉴는 접는다 (docs/mobile-ui.md)
  *
  * 시안의 메뉴 그룹은 중앙에서 16.5px 왼쪽으로 치우쳐 있으나 정렬 오차로 보고
@@ -56,10 +58,10 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
                 <Link
                   href={it.to}
                   aria-current={active ? "page" : undefined}
-                  className={`whitespace-nowrap border-b pb-1 font-heir text-[20px] font-bold leading-none tracking-[-0.025em] transition-colors ${
+                  className={`whitespace-nowrap font-heir text-[18px] font-bold leading-none tracking-[-0.025em] transition-colors ${
                     active
-                      ? "border-ds-key2 text-ds-key2"
-                      : "border-transparent text-ds-text hover:text-ds-key2"
+                      ? "text-ds-key2"
+                      : "text-ds-text hover:text-ds-key2"
                   }`}
                 >
                   {it.label}
@@ -73,7 +75,7 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
           href={supportFormUrl ?? "#"}
           target="_blank"
           rel="noopener"
-          className="ml-auto hidden h-[37px] w-36 shrink-0 items-center justify-center bg-ds-key2 font-heir text-[16px] leading-none text-ds-key1 transition-opacity hover:opacity-85 xl:flex"
+          className="ml-auto hidden h-[37px] w-36 shrink-0 items-center justify-center rounded-lg bg-ds-key2-fill font-heir text-[16px] leading-none text-ds-key1 transition-opacity hover:opacity-85 xl:flex"
         >
           후원 바로가기
         </a>
@@ -119,7 +121,7 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
             target="_blank"
             rel="noopener"
             onClick={close}
-            className="mt-3 flex h-12 items-center justify-center bg-ds-key2 font-heir text-[16px] text-ds-key1"
+            className="mt-3 flex h-12 items-center justify-center rounded-lg bg-ds-key2-fill font-heir text-[16px] text-ds-key1"
           >
             후원 바로가기
           </a>

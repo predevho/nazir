@@ -10,7 +10,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const neighbors = {
-  prev: { href: '/about/greeting', label: '01 연출의 인사말' },
+  prev: { href: '/about/greeting', label: '01 대표의 인사말' },
   next: { href: '/about/work', label: '03 작품 소개' },
 };
 

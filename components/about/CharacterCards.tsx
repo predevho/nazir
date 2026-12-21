@@ -23,7 +23,7 @@ export function CharacterCards({ characters }: { characters: Character[] }) {
           )}
           <div className="min-w-0">
             <h2 className="font-heir text-[22px] leading-none text-ds-key2">{c.name}</h2>
-            <MarkdownText className="mt-3 font-heir text-[15px] leading-[1.9] text-ds-text/80">
+            <MarkdownText className="mt-3 break-keep font-heir text-[15px] leading-[1.9] text-ds-text/80">
               {c.description}
             </MarkdownText>
           </div>

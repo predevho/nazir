@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { TimelineEvent } from '@/content/types';
+import { CARD_BOX, CARD_TITLE } from '@/components/ui/card';
 import { TIMELINE_PREVIEW_COUNT } from '@/content/process';
 
 /**
@@ -35,27 +36,30 @@ export function TimelineCard({
   const muted = yellow ? 'text-ds-key1/70' : 'text-ds-text/60';
 
   return (
-    <section className={`rounded-lg border-[0.5px] p-[clamp(20px,3vw,36px)] ${shell}`}>
-      <h2 className="flex flex-wrap items-baseline gap-2 font-heir text-[22px] leading-none">
+    <section className={`${CARD_BOX} ${shell}`}>
+      <h2 className={`flex flex-wrap items-baseline gap-2 ${CARD_TITLE}`}>
         <span aria-hidden>✓</span>
         {title}
         <span className={`text-[14px] ${muted}`}>({note})</span>
       </h2>
-      <hr className={`mt-5 border-0 border-t ${rule}`} />
+      <hr className={`mt-3 border-0 border-t ${rule}`} />
 
-      {/* 기간 표기가 `26.01.12 ~ 26.06.28`처럼 길어서 모바일에서는 날짜와 내용을 두 줄로 흘린다. */}
+      {/*
+        두 장이 노트북 첫 화면(1280×720)에 함께 들어가도록 줄 간격을 잡았다. 글자는 줄이지 않는다.
+        기간 표기가 `26.01.12 ~ 26.06.28`처럼 길어서 모바일에서는 날짜와 내용을 두 줄로 흘린다.
+      */}
       {events.length === 0 ? (
         <p className={`py-8 text-center font-heir text-[15px] ${muted}`}>등록된 일정이 없습니다.</p>
       ) : (
-        <ol className="m-0 mt-6 grid list-none gap-4 p-0">
+        <ol className="m-0 mt-3 grid list-none gap-3 sm:gap-[5px] p-0">
           {visible.map((e) => (
             <li key={e.id} className="flex items-baseline gap-4">
-              <span className={`mt-1 h-2 w-2 flex-none rounded-full ${dot}`} aria-hidden />
-              <span className="flex flex-1 flex-col gap-1 sm:flex-row sm:gap-4">
-                <span className="font-heir text-[15px] leading-[1.7] sm:w-[150px] sm:flex-none">
+              <span className={`h-2 w-2 flex-none rounded-full ${dot}`} aria-hidden />
+              <span className="flex flex-1 flex-col sm:flex-row sm:gap-4">
+                <span className="font-heir text-[15px] leading-[1.5] sm:w-[150px] sm:flex-none">
                   {e.period}
                 </span>
-                <span className="font-heir text-[15px] leading-[1.7]">{e.title}</span>
+                <span className="break-keep font-heir text-[15px] leading-[1.5]">{e.title}</span>
               </span>
             </li>
           ))}
@@ -64,11 +68,11 @@ export function TimelineCard({
 
       {hidden > 0 && (
         <>
-          <hr className={`mt-6 border-0 border-t ${rule}`} />
+          <hr className={`mt-3 border-0 border-t ${rule}`} />
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className={`tap-target mt-4 w-full cursor-pointer font-heir text-[15px] ${muted} transition-opacity hover:opacity-70`}
+            className={`tap-target mt-2 block w-full cursor-pointer font-heir text-[15px] leading-[1.5] ${muted} transition-opacity hover:opacity-70`}
           >
             ⌄ 외 {hidden}개의 기록 더보기
           </button>

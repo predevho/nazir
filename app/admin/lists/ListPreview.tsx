@@ -106,7 +106,7 @@ function Rendered({ config, rows, site }: { config: ListConfig; rows: Row[]; sit
         sortOrder: i,
       })) as AboutLetter[];
       const groups: { slug: AboutLetterSection; label: string }[] = [
-        { slug: 'greeting', label: '01 연출의 인사말' },
+        { slug: 'greeting', label: '01 대표의 인사말' },
         { slug: 'praysound', label: '02 Praysound에 대하여' },
       ];
       return (

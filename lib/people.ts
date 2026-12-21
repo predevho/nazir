@@ -19,7 +19,7 @@ export function groupMembersByTeam(members: PeopleMember[]): TeamBucket[] {
 }
 
 /**
- * `함께하는 사람들` 탭 해석. 시안은 헤더진·스탭진·배우 3개 프레임이고,
+ * `함께하는 사람들` 탭 해석. 탭은 헤더진·팀장진·스탭진·배우 네 개이고,
  * 코드에서는 `?tab=<label>` 하나로 다룬다. 없는 label이면 첫 그룹으로 떨어뜨린다.
  */
 export function resolvePeopleTab(groups: PeopleGroup[], requested?: string): PeopleGroup | null {
@@ -27,7 +27,7 @@ export function resolvePeopleTab(groups: PeopleGroup[], requested?: string): Peo
   return groups.find((g) => g.label === requested) ?? groups[0];
 }
 
-/** 카드에 쓸 한 줄 라벨. 헤더진은 직책(role), 스탭진은 팀(team), 배우는 빈 문자열. */
+/** 카드에 쓸 한 줄 라벨. 헤더진·팀장진은 직책(role), 스탭진은 팀(team), 배우는 빈 문자열. */
 export function memberRoleLabel(member: PeopleMember): string {
   return member.role || member.team;
 }

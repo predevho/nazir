@@ -23,7 +23,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { path: '/about/work', label: '03' },
     ],
     fields: [
-      { key: 'aboutGreeting', label: '연출의 인사말', multiline: true },
+      { key: 'aboutGreeting', label: '대표의 인사말', multiline: true },
       { key: 'praysoundStory1', label: 'Praysound 이야기 1', multiline: true },
       { key: 'praysoundStory2', label: 'Praysound 이야기 2', multiline: true },
       { key: 'aboutWork', label: '03 작품 소개 — 왼쪽 설명 (비우면 안 나옵니다)', multiline: true },

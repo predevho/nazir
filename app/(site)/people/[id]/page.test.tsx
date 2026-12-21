@@ -25,6 +25,15 @@ describe('PersonPage', () => {
     );
   });
 
+  it('팀장은 팀장진 탭으로 돌아간다', async () => {
+    await show('g0m2');
+    expect(screen.getByRole('heading', { level: 1, name: '정은민' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /함께하는 사람들/ })).toHaveAttribute(
+      'href',
+      `/people?tab=${encodeURIComponent('팀장진')}`,
+    );
+  });
+
   it('says the profile is still being prepared instead of leaving the column blank', async () => {
     // 지금 43명 전원이 사진·한 줄 소개·약력 없이 이름만 있다.
     // 아무 말도 없으면 만들다 만 화면처럼 보인다.

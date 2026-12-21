@@ -15,9 +15,9 @@ const show = async (slug: string) =>
   render(await AboutSectionPage({ params: Promise.resolve({ slug }) }));
 
 describe('AboutSectionPage', () => {
-  it('renders 01 연출의 인사말 with the greeting copy', async () => {
+  it('renders 01 대표의 인사말 with the greeting copy', async () => {
     await show('greeting');
-    expect(screen.getByRole('heading', { level: 1, name: '연출의 인사말' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '대표의 인사말' })).toBeInTheDocument();
     expect(screen.getByText('01')).toBeInTheDocument();
   });
 
@@ -25,6 +25,10 @@ describe('AboutSectionPage', () => {
     await show('work');
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual(['작품 개요', '로그라인', '시놉시스']);
+    // 왼쪽은 제목·이동 버튼·소개만 두고, 카드는 모두 오른쪽 칸에 있다
+    expect(screen.getByRole('heading', { level: 1 }).closest('header')).not.toContainElement(
+      screen.getByRole('heading', { level: 2, name: '작품 개요' }),
+    );
     expect(screen.getByText(/평생의 목표였던 오디션에서 탈락/)).toBeInTheDocument();
   });
 
@@ -53,6 +57,15 @@ describe('AboutSectionPage', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('이동 버튼은 모든 장에서 제목 바로 다음에 있다', async () => {
+    for (const slug of ['greeting', 'praysound', 'work', 'characters']) {
+      const { unmount } = await show(slug);
+      const nav = screen.getByRole('navigation', { name: '〈나지르〉에 대하여 세부 페이지' });
+      expect(screen.getByRole('heading', { level: 1 }).nextElementSibling).toContainElement(nav);
+      unmount();
+    }
   });
 
   it('404s on an unknown slug', async () => {

@@ -1,17 +1,25 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import PeoplePage from './page';
+import { render, screen, within } from '@testing-library/react';
+import PeoplePage, { metadata } from './page';
 
 const render_ = async (tab?: string) =>
   render(await PeoplePage({ searchParams: Promise.resolve(tab ? { tab } : {}) }));
 
 describe('PeoplePage', () => {
-  it('renders the title and the three tabs from the design', async () => {
+  it('renders the title and the four tabs in order', async () => {
     await render_();
     expect(screen.getByRole('heading', { name: '함께하는 사람들' })).toBeInTheDocument();
-    for (const label of ['헤더진', '스탭진', '배우']) {
-      expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
-    }
+    const tabs = within(screen.getByRole('navigation', { name: '구성원 분류' })).getAllByRole('link');
+    expect(tabs.map((a) => a.textContent)).toEqual(['헤더진', '팀장진', '스탭진', '배우']);
+    expect(metadata.description).toContain('헤더진 · 팀장진 · 스탭진 · 배우');
+  });
+
+  it('팀장진 탭은 팀장 다섯 명을 기존 개인 페이지로 잇는다', async () => {
+    await render_('팀장진');
+    expect(screen.getByRole('link', { name: '팀장진' })).toHaveAttribute('aria-current', 'page');
+    expect(within(screen.getAllByRole('list').at(-1)!).getAllByRole('link')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: /정은민/ })).toHaveAttribute('href', '/people/g0m2');
+    expect(screen.queryByRole('link', { name: /이하은/ })).not.toBeInTheDocument();
   });
 
   it('defaults to 헤더진 and shows its members', async () => {

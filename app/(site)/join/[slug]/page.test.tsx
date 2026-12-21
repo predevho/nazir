@@ -48,6 +48,15 @@ describe('JoinSectionPage', () => {
     );
   });
 
+  it('이동 버튼은 두 장 모두 제목 바로 다음에 있다 — 본문 길이에 밀리지 않는다', async () => {
+    for (const slug of ['support', 'prayer']) {
+      const { unmount } = await show(slug);
+      const nav = screen.getByRole('navigation', { name: '후원과 기도 세부 페이지' });
+      expect(screen.getByRole('heading', { level: 1 }).nextElementSibling).toContainElement(nav);
+      unmount();
+    }
+  });
+
   it('404s on an unknown slug', async () => {
     await expect(show('nope')).rejects.toThrow('NEXT_NOT_FOUND');
   });

@@ -19,14 +19,14 @@ describe('SectionDots', () => {
       <SectionDots items={ABOUT_SECTIONS} activeSlug="work" basePath="/about" label="대하여" />,
     );
     expect(screen.getByRole('link', { name: '03 작품 소개' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: '01 연출의 인사말' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: '01 대표의 인사말' })).not.toHaveAttribute('aria-current');
   });
 
   it('offers prev/next arrows to the neighbouring pages (명세 9행)', () => {
     render(
       <SectionDots items={ABOUT_SECTIONS} activeSlug="praysound" basePath="/about" label="대하여" />,
     );
-    expect(screen.getByRole('link', { name: '이전: 01 연출의 인사말' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '이전: 01 대표의 인사말' })).toHaveAttribute(
       'href',
       '/about/greeting',
     );
@@ -65,19 +65,30 @@ describe('SectionDots', () => {
     );
   });
 
-  it('centres the row on phones, where the arrows are gone and it would look lopsided', () => {
-    // 모바일은 화살표가 없어 도트 4개가 168px 만 쓴다. 왼쪽에 붙이면 오른쪽이 174px 빈다.
-    // md 이상은 시안대로 좌측 제목 블록 아래에 선다.
+  it('starts at the title’s left edge on every width', () => {
     const { container } = render(
       <SectionDots items={ABOUT_SECTIONS} activeSlug="work" basePath="/about" label="대하여" />,
     );
     const nav = container.querySelector('nav')!;
-    expect(nav.className).toContain('justify-center');
-    expect(nav.className).toContain('md:justify-start');
+    expect(nav).toHaveClass('w-fit');
+    expect(nav.className).not.toMatch(/justify-/);
+  });
+
+  it('모든 폭에서 화살표를 도트와 한 줄에 두고, 끝 장에서는 비활성으로 남긴다', () => {
+    const { container } = render(
+      <SectionDots items={JOIN_SECTIONS} activeSlug="support" basePath="/join" label="후원과 기도" />,
+    );
+    const [first, , last] = [...container.querySelector('nav')!.children];
+    expect(first.tagName).toBe('SPAN');
+    expect(last.tagName).toBe('A');
+    for (const arrow of [first, last]) {
+      expect(arrow).toHaveClass('flex');
+      expect(arrow.className).not.toMatch(/hidden/);
+    }
   });
 
   it('keeps every dot and arrow inside a finger-sized tap area', () => {
-    // 도트는 시안대로 18px로 그린다. 그 크기 그대로 두면 휴대폰에서 누르기 어려워
+    // 도트는 10px로 작게 그린다. 그 크기 그대로 두면 휴대폰에서 누르기 어려워
     // .tap-target 이 가상 요소로 눌리는 범위만 44px로 넓힌다(app/globals.css).
     // 클래스가 빠지면 화면상으로는 아무 차이가 없어 눈으로는 못 잡는다.
     render(

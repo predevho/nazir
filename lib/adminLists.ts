@@ -84,7 +84,7 @@ export const ADMIN_LISTS: Record<string, ListConfig> = {
         label: '들어갈 페이지',
         type: 'select',
         options: [
-          { value: 'greeting', label: '01 연출의 인사말' },
+          { value: 'greeting', label: '01 대표의 인사말' },
           { value: 'praysound', label: '02 Praysound에 대하여' },
         ],
       },

@@ -5,7 +5,6 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { PrayerCard } from '@/components/join/PrayerCard';
 import { SectionDots } from '@/components/section/SectionDots';
 import { SwipeNavigator } from '@/components/section/SwipeNavigator';
-import { SectionEdgeNav } from '@/components/section/SectionEdgeNav';
 import { getNeighbors } from '@/lib/sectionNav';
 import { MarkdownText } from '@/components/ui/MarkdownText';
 import { JOIN_SECTIONS, findJoinSection } from '@/content/join';
@@ -33,7 +32,10 @@ export async function generateMetadata({
 
 /**
  * 시안 `후원과 기도` 2개 프레임.
- * 좌측 제목 블록(폭 497) + 우측 카드(838 폭, 반경 8px, 배경 #181A1B) + 하단 도트 2개.
+ * 좌측 제목 블록(폭 497) + 우측 카드(838 폭, 반경 8px, 배경 #181A1B) + 도트 2개.
+ *
+ * 도트와 화살표는 제목 바로 아래에 둔다. 본문 길이가 장마다 달라 본문 뒤에 두면 장을
+ * 넘길 때마다 버튼이 움직이고, 노트북 첫 화면 밖으로 밀려난다.
  *
  * 시안 좌측 본문은 01·02가 같은 문구로 복붙돼 있다(미작성). 랜딩 카드와 같은 사정이라
  * 01은 시안 문구를 그대로 쓰고 02는 기존 기도 안내 문구를 쓴다.
@@ -49,14 +51,21 @@ export default async function JoinSectionPage({ params }: { params: Promise<{ sl
 
   return (
     <SwipeNavigator neighbors={neighbors}>
-      <SectionEdgeNav neighbors={neighbors} />
-      <section className="mx-auto max-w-content px-6 xl:px-8 py-[clamp(48px,7vw,88px)]">
+      <section className="mx-auto max-w-content px-6 xl:px-8 py-[clamp(48px,7vw,88px)] short:py-12">
         <div className="grid gap-x-16 gap-y-12 xl:grid-cols-[497px_1fr]">
           <header className="flex flex-col gap-3">
             <p className="font-heir text-[20px] leading-none text-ds-text/70">{section.no}</p>
             <h1 className="font-heir text-[clamp(30px,4vw,45px)] leading-[1.4] tracking-[-0.025em] text-ds-text">
               {section.title}
             </h1>
+            <div className="mt-2">
+              <SectionDots
+                items={JOIN_SECTIONS}
+                activeSlug={section.slug}
+                basePath="/join"
+                label="후원과 기도"
+              />
+            </div>
             <MarkdownText className="mt-4 max-w-[586px] font-desc font-extralight text-[15px] leading-[2] text-ds-text/70">
               {intro}
             </MarkdownText>
@@ -106,15 +115,6 @@ export default async function JoinSectionPage({ params }: { params: Promise<{ sl
 
             {section.slug === 'prayer' && <PrayerCard note={site.prayerNote} prayers={prayers} />}
           </div>
-        </div>
-
-        <div className="mt-[clamp(48px,7vw,88px)]">
-          <SectionDots
-            items={JOIN_SECTIONS}
-            activeSlug={section.slug}
-            basePath="/join"
-            label="후원과 기도"
-          />
         </div>
       </section>
     </SwipeNavigator>

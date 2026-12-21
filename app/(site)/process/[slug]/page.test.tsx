@@ -32,7 +32,11 @@ describe('ProcessSectionPage', () => {
 
   it('shows the budget total and item names without amounts', async () => {
     await show('budget');
-    expect(screen.getByText(/총 제작 예산/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: `총 제작 예산 : ${content.site.budgetTotal}` }),
+    ).toBeInTheDocument();
+    // 통화 기호와 숫자가 한 덩어리여야 줄이 바뀔 때 갈라지지 않는다
+    expect(screen.getByText(content.site.budgetTotal)).toBeInTheDocument();
     expect(screen.getByText('기획 및 홍보')).toBeInTheDocument();
     expect(screen.getByText('예비비')).toBeInTheDocument();
     expect(screen.queryByText('미공개')).not.toBeInTheDocument();
@@ -63,6 +67,15 @@ describe('ProcessSectionPage', () => {
       'aria-current',
       'page',
     );
+  });
+
+  it('이동 버튼은 모든 장에서 제목 바로 다음에 있다', async () => {
+    for (const slug of ['schedule', 'budget']) {
+      const { unmount } = await show(slug);
+      const nav = screen.getByRole('navigation', { name: '제작 과정 세부 페이지' });
+      expect(screen.getByRole('heading', { level: 1 }).nextElementSibling).toContainElement(nav);
+      unmount();
+    }
   });
 
   it('404s on an unknown slug', async () => {

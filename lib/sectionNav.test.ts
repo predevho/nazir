@@ -7,7 +7,7 @@ describe('getNeighbors', () => {
     const n = getNeighbors(ABOUT_SECTIONS, 'praysound', '/about');
     expect(n.prev?.href).toBe('/about/greeting');
     expect(n.next?.href).toBe('/about/work');
-    expect(n.prev?.label).toBe('01 연출의 인사말');
+    expect(n.prev?.label).toBe('01 대표의 인사말');
   });
 
   it('drops prev on the first page and next on the last', () => {

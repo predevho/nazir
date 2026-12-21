@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
 
 export default {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
@@ -24,6 +25,8 @@ export default {
         // 페이지 제목 아래 소개 문단 전용 고딕. 'Nazir Sans' 는 globals.css 의 @font-face
         // (애플은 내장 Apple SD Gothic Neo, 그 외는 Pretendard). 나머지 본문은 font-heir.
         desc: ["'Nazir Sans'", "'Apple SD Gothic Neo'", 'Pretendard', "'Noto Sans KR'", 'sans-serif'],
+        // 작품 소개의 시놉시스 본문 전용. Pretendard Regular(400).
+        read: ["'Nazir Read'", 'Pretendard', "'Apple SD Gothic Neo'", "'Noto Sans KR'", 'sans-serif'],
         // 관리자 화면의 수치·레이블용. 시안에는 없는 영역이라 시스템 폰트로 충분하다.
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
@@ -51,5 +54,9 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // 노트북의 낮은 화면. 세부 페이지의 위 여백을 줄여 카드 끝까지 첫 화면에 담는 데 쓴다.
+    // screens 에 raw 로 넣으면 `min-[1366px]:` 같은 임의 폭 변형을 못 쓰게 되어 변형으로 추가한다.
+    plugin(({ addVariant }) => addVariant('short', '@media (min-width: 1280px) and (max-height: 800px)')),
+  ],
 } satisfies Config;

@@ -22,6 +22,24 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: '제작 과정' })).not.toHaveAttribute('aria-current');
   });
 
+  it('활성 메뉴는 밑줄 없이 금색으로만 표시한다', () => {
+    pathname.current = '/about';
+    render(<Header />);
+    const active = screen.getByRole('link', { name: '나지르에 대하여' });
+    expect(active).toHaveClass('text-ds-key2', 'text-[18px]');
+    expect(active.className).not.toMatch(/border|underline/);
+  });
+
+  it('CTA 배경은 홈 카드와 같은 색이고 모서리가 둥글다', async () => {
+    const user = userEvent.setup();
+    pathname.current = '/';
+    render(<Header />);
+    await user.click(screen.getByRole('button', { name: '메뉴 열기' }));
+    const ctas = screen.getAllByRole('link', { name: '후원 바로가기' });
+    expect(ctas).toHaveLength(2);
+    for (const cta of ctas) expect(cta).toHaveClass('bg-ds-key2-fill', 'rounded-lg');
+  });
+
   it('marks the parent menu active on a nested route', () => {
     pathname.current = '/people/jung-eunsoo';
     render(<Header />);

@@ -20,7 +20,7 @@ export function LandingCards({ cards }: { cards: LandingCard[] }) {
         <li key={c.to}>
           <Link
             href={c.to}
-            className="flex h-full items-center gap-4 rounded-lg border-[0.5px] border-ds-key2 bg-ds-key2-fill px-4 py-6 text-ds-key1 shadow-[10px_10px_30px_rgba(0,0,0,0.06)] transition-opacity hover:opacity-90 xl:aspect-[27/35] xl:flex-col xl:justify-center xl:gap-2 xl:py-0"
+            className="flex h-full items-center gap-4 rounded-lg border-[0.5px] border-ds-key2 bg-ds-key2-fill px-4 py-6 xl:px-1 min-[1366px]:px-2 text-ds-key1 shadow-[10px_10px_30px_rgba(0,0,0,0.06)] transition-opacity hover:opacity-90 xl:aspect-[27/35] xl:flex-col xl:justify-center xl:gap-2 xl:py-0"
           >
             <span
               aria-hidden
@@ -29,12 +29,18 @@ export function LandingCards({ cards }: { cards: LandingCard[] }) {
             />
             <span className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center xl:flex-none xl:gap-2">
               <span className="font-heir text-[22px] leading-tight xl:text-[25px]">{c.title}</span>
-              <span className="font-heir text-[12px] leading-tight">{c.subtitle}</span>
               {/*
-                설명은 데스크톱 시안이 10px / 불투명도 0.5다. 디자이너가 모바일 변환 때
-                이 값이 안 읽혀 0.8로 올렸으므로(docs/mobile-ui.md) 모바일만 올린다.
+                부제는 어절 단위로만 끊고 두 줄이 되면 길이를 고르게 나눈다.
+                가운뎃점은 앞말에 붙여 줄 첫머리에 오지 않게 한다. 카드가 가장 좁은
+                1280~1365 에서는 0.5px 줄여 가장 긴 부제도 한 줄에 넣는다.
               */}
-              <span className="whitespace-pre-line font-heir text-[11px] leading-[1.7] opacity-80 xl:text-[10px] xl:opacity-50">
+              <span className="text-balance break-keep font-heir text-[13px] leading-tight xl:text-[12.5px] min-[1366px]:text-[13px]">{c.subtitle.replaceAll(' ·', '\u00a0·')}</span>
+              {/*
+                시안은 10px / 불투명도 0.5 였지만 대비가 낮아 흐릿하게 보였다. 12px / 0.85 로 올려
+                제목 25 > 부제 13 > 설명 12 의 위계를 지킨다. 굵기는 이 설명만 700이다.
+                흐림은 opacity 가 아니라 글자색 알파로 준다.
+              */}
+              <span className="whitespace-pre-line break-keep font-heir text-[12px] font-bold leading-[1.6] text-ds-key1/85">
                 {c.description}
               </span>
             </span>

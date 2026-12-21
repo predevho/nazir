@@ -109,21 +109,37 @@ const prayerTexts = [
 
 const prayers: Prayer[] = prayerTexts.map((text, i) => ({ id: `p${i}`, text, sortOrder: i }));
 
-const peopleSeeds: { label: string; members: { role: string; name: string }[] }[] = [
+/**
+ * 그룹 id 와 멤버 id 는 순서에서 만들지 않고 적어 둔다. 멤버 id 가 곧 개인 페이지 주소
+ * (`/people/[id]`)라, 헤더진에 있던 팀장들을 팀장진으로 옮겨도 `g0m2` 같은 id 는 그대로 둔다.
+ */
+const peopleSeeds: {
+  id: string;
+  label: string;
+  members: { id?: string; role: string; name: string }[];
+}[] = [
   {
+    id: 'g0',
     label: '헤더진',
     members: [
-      { role: '연출', name: '정은수' },
-      { role: '조연출', name: '권도원' },
-      { role: '디자인팀장', name: '정은민' },
-      { role: '미디어팀장', name: '김수연' },
-      { role: '홍보팀장', name: '홍빛' },
-      { role: '무대감독', name: '이하은' },
-      { role: '안무팀장', name: '이하늘' },
-      { role: '의소품팀장', name: '김가은' },
+      { id: 'g0m0', role: '연출', name: '정은수' },
+      { id: 'g0m1', role: '조연출', name: '권도원' },
+      { id: 'g0m5', role: '무대감독', name: '이하은' },
     ],
   },
   {
+    id: 'g3',
+    label: '팀장진',
+    members: [
+      { id: 'g0m2', role: '디자인팀장', name: '정은민' },
+      { id: 'g0m3', role: '미디어팀장', name: '김수연' },
+      { id: 'g0m4', role: '홍보팀장', name: '홍빛' },
+      { id: 'g0m6', role: '안무팀장', name: '이하늘' },
+      { id: 'g0m7', role: '의소품팀장', name: '김가은' },
+    ],
+  },
+  {
+    id: 'g1',
     label: '스탭진',
     members: [
       { role: '기획팀', name: '김은성' },
@@ -147,6 +163,7 @@ const peopleSeeds: { label: string; members: { role: string; name: string }[] }[
     ],
   },
   {
+    id: 'g2',
     label: '배우',
     members: [
       { role: '', name: '정주은' },
@@ -170,13 +187,13 @@ const peopleSeeds: { label: string; members: { role: string; name: string }[] }[
   },
 ];
 const people: PeopleGroup[] = peopleSeeds.map((g, gi) => ({
-  id: `g${gi}`,
+  id: g.id,
   label: g.label,
   sortOrder: gi,
   members: g.members.map((m, i) => {
-    const isTeamGroup = gi === 1; // 스탭진
+    const isTeamGroup = g.id === 'g1'; // 스탭진
     return {
-      id: `g${gi}m${i}`,
+      id: m.id ?? `${g.id}m${i}`,
       role: isTeamGroup ? '' : m.role,
       team: isTeamGroup ? m.role : '',
       name: m.name,

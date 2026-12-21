@@ -19,8 +19,18 @@ describe('LandingCards', () => {
   it('shows title and subtitle for each card', () => {
     render(<LandingCards cards={LANDING_CARDS} />);
     expect(screen.getByText('<나지르>에 대하여')).toBeInTheDocument();
-    expect(screen.getByText('연출의 인사말 · Praysound · 작품 소개')).toBeInTheDocument();
-    expect(screen.getByText('헤더진 · 스탭진 · 배우')).toBeInTheDocument();
+    expect(screen.getByText('대표의 인사말 · Praysound · 작품 소개')).toBeInTheDocument();
+    expect(screen.getByText('헤더진 · 팀장진 · 스탭진 · 배우')).toBeInTheDocument();
+  });
+
+  it('설명만 굵게(700) 쓰고 제목·부제는 그대로 둔다', () => {
+    render(<LandingCards cards={LANDING_CARDS} />);
+    for (const c of LANDING_CARDS) {
+      const link = screen.getAllByRole('link').find((a) => a.getAttribute('href') === c.to)!;
+      const bold = [...link.querySelectorAll('.font-bold')];
+      expect(bold.map((n) => n.textContent)).toEqual([c.description]);
+      expect(bold[0]).toHaveClass('font-heir');
+    }
   });
 
   it('keeps the icon decorative so the title carries the accessible name', () => {

@@ -47,6 +47,16 @@
        url('/fonts/Pretendard-ExtraLight.woff2') format('woff2');
 }
 
+/* 작품 소개의 시놉시스 본문 전용 Regular. 'Nazir Sans' 에 400 을 얹으면 그 패밀리를 굵게 쓰는
+   다른 화면(메인 카드 설명 등)의 굵기가 함께 바뀌므로 패밀리를 따로 둔다. */
+@font-face {
+  font-family: 'Nazir Read';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
+}
+
 html, body { margin: 0; padding: 0; background: #0B0A0E; }
 * { box-sizing: border-box; }
 body {

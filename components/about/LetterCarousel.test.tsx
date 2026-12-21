@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { beforeEach, describe, it, expect } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LetterCarousel } from './LetterCarousel';
 import type { AboutLetter } from '@/content/types';
@@ -15,42 +15,42 @@ const letter = (n: number, over: Partial<AboutLetter> = {}): AboutLetter => ({
 
 describe('LetterCarousel', () => {
   it('explains the gap instead of rendering a broken frame when nothing is registered', () => {
-    render(<LetterCarousel letters={[]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[]} label="대표의 인사말" />);
     expect(screen.getByText(/이미지가 아직 등록되지 않았습니다/)).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
   it('skips rows whose image was never uploaded', () => {
-    render(<LetterCarousel letters={[letter(1, { imageUrl: null })]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1, { imageUrl: null })]} label="대표의 인사말" />);
     expect(screen.getByText(/이미지가 아직 등록되지 않았습니다/)).toBeInTheDocument();
   });
 
   it('takes the page count from the number of registered images, not a fixed 5', () => {
-    render(<LetterCarousel letters={[letter(1), letter(2)]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1), letter(2)]} label="대표의 인사말" />);
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
   });
 
   it('hides the pager for a single image', () => {
-    render(<LetterCarousel letters={[letter(1)]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1)]} label="대표의 인사말" />);
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '다음 장' })).not.toBeInTheDocument();
   });
 
   it('uses the caption as alt text since the image replaces body copy', () => {
-    render(<LetterCarousel letters={[letter(1), letter(2)]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1), letter(2)]} label="대표의 인사말" />);
     expect(screen.getByRole('img', { name: '편지 1장' })).toBeInTheDocument();
   });
 
   it('falls back to a positional alt when the caption is blank', () => {
     render(
-      <LetterCarousel letters={[letter(1, { caption: '' }), letter(2)]} label="연출의 인사말" />,
+      <LetterCarousel letters={[letter(1, { caption: '' }), letter(2)]} label="대표의 인사말" />,
     );
-    expect(screen.getByRole('img', { name: '연출의 인사말 1번째 장' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '대표의 인사말 1번째 장' })).toBeInTheDocument();
   });
 
   it('moves forward and wraps around at the end', async () => {
     const user = userEvent.setup();
-    render(<LetterCarousel letters={[letter(1), letter(2), letter(3)]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1), letter(2), letter(3)]} label="대표의 인사말" />);
     await user.click(screen.getByRole('button', { name: '다음 장' }));
     expect(screen.getByText('2 / 3')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '다음 장' }));
@@ -58,28 +58,84 @@ describe('LetterCarousel', () => {
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
-  it('puts the arrows on the image itself, not in a row under it', () => {
-    // 인스타그램 캐러셀과 같은 자리다. 좌우 가장자리에 겹쳐 올린다.
+  it('좌우 버튼은 이미지 위가 아니라 아래 장수 줄에 있다', () => {
+    // 이미지 위에 겹치면 손글씨를 가린다(12/21 실화면 QA).
     const { container } = render(<LetterCarousel letters={[letter(1), letter(2)]} label="편지" />);
-    const prev = screen.getByRole('button', { name: '이전 장' });
-    const next = screen.getByRole('button', { name: '다음 장' });
-    for (const b of [prev, next]) {
-      expect(b.className).toContain('absolute');
-      expect(b.className).toContain('tap-target');
+    const row = container.querySelector('figcaption')!;
+    for (const name of ['이전 장', '다음 장', '크게 보기']) {
+      const b = screen.getByRole('button', { name });
+      expect(row).toContainElement(b);
+      expect(b).toHaveClass('tap-target');
+      expect(b).not.toHaveClass('absolute');
     }
-    expect(prev.className).toContain('left-3');
-    expect(next.className).toContain('right-3');
-    // 기준 상자는 이미지를 감싼 div 다. figure 를 기준으로 잡으면 아래 숫자 표기
-    // 높이까지 포함돼 버튼이 이미지 중앙보다 내려간다.
-    const box = prev.parentElement!;
-    expect(box.className).toContain('relative');
-    expect(box.querySelector('img')).toBeInTheDocument();
-    expect(box.querySelector('figcaption')).toBeNull();
+  });
+
+  describe('원본 확대', () => {
+    // jsdom 에는 showModal·close 가 없어 open 속성만 바꾸는 최소 구현을 얹는다.
+    beforeEach(() => {
+      HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+      HTMLDialogElement.prototype.close = function () { this.open = false; };
+    });
+
+    it('버튼으로 지금 보고 있는 장을 열고 닫는다', async () => {
+      const user = userEvent.setup();
+      render(<LetterCarousel letters={[letter(1), letter(2)]} label="편지" />);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: '다음 장' }));
+      screen.getByRole('button', { name: '크게 보기' }).focus();
+      await user.keyboard('{Enter}');
+      const dialog = screen.getByRole('dialog', { name: '편지 원본 이미지' });
+      expect(within(dialog).getByRole('img')).toHaveAttribute('src', '/images/letter-2.webp');
+      // 열자마자 방향키로 스크롤할 수 있어야 한다
+      expect(within(dialog).getByRole('group')).toHaveFocus();
+      await user.click(within(dialog).getByRole('button', { name: '닫기' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('이미지를 눌러도 열리고, 확대한 그림 바깥을 누르면 닫힌다', async () => {
+      const user = userEvent.setup();
+      render(<LetterCarousel letters={[letter(1)]} label="편지" />);
+      await user.click(screen.getByRole('img'));
+      const dialog = screen.getByRole('dialog');
+      await user.click(within(dialog).getByRole('img'));
+      expect(dialog).toHaveAttribute('open');
+      await user.click(dialog);
+      expect(dialog).not.toHaveAttribute('open');
+    });
+
+    it('확대한 그림을 미는 손짓은 장을 넘기지 않는다', () => {
+      const { container } = render(<LetterCarousel letters={[letter(1), letter(2)]} label="편지" />);
+      const dialog = container.querySelector('dialog')!;
+      expect(container.querySelector('figure')).not.toContainElement(dialog);
+      expect(dialog).toHaveAttribute('data-swipe-ignore');
+    });
+  });
+
+  it('fitViewport 면 폭을 화면 높이에 맞춰 줄이고 오른쪽 위에 붙인다', () => {
+    const { container, rerender } = render(<LetterCarousel letters={[letter(1)]} label="편지" fitViewport />);
+    const figure = container.querySelector('figure')!;
+    expect(figure).toHaveClass('xl:ml-auto', 'xl:w-[var(--fit-w)]');
+    expect(figure.style.getPropertyValue('--fit-w')).toContain('100dvh');
+    // 자르지 않는다. 비율이 다른 그림이 올라와도 전체가 보여야 한다
+    expect(screen.getByRole('img')).toHaveClass('object-contain', 'xl:object-right-top');
+    rerender(<LetterCarousel letters={[letter(1)]} label="편지" />);
+    expect(figure.style.getPropertyValue('--fit-w')).toBe('');
+  });
+
+  it('이미지가 없다가 생기거나 전부 사라져도 깨지지 않는다', () => {
+    // 관리자 미리보기에서 첫 장을 올리거나 마지막 장을 지울 때 실제로 일어나는 전환이다.
+    // 훅이 빈 상태의 조기 반환보다 아래에 있으면 여기서 렌더 오류가 난다.
+    const { rerender } = render(<LetterCarousel letters={[]} label="편지" />);
+    rerender(<LetterCarousel letters={[letter(1), letter(2)]} label="편지" />);
+    expect(screen.getByRole('img', { name: '편지 1장' })).toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    rerender(<LetterCarousel letters={[]} label="편지" />);
+    expect(screen.getByText(/이미지가 아직 등록되지 않았습니다/)).toBeInTheDocument();
   });
 
   it('wraps around backwards from the first page', async () => {
     const user = userEvent.setup();
-    render(<LetterCarousel letters={[letter(1), letter(2), letter(3)]} label="연출의 인사말" />);
+    render(<LetterCarousel letters={[letter(1), letter(2), letter(3)]} label="대표의 인사말" />);
     await user.click(screen.getByRole('button', { name: '이전 장' }));
     expect(screen.getByText('3 / 3')).toBeInTheDocument();
   });

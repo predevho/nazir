@@ -20,7 +20,7 @@ export const LANDING_CARDS: LandingCard[] = [
   {
     to: '/about',
     title: '<나지르>에 대하여',
-    subtitle: '연출의 인사말 · Praysound · 작품 소개',
+    subtitle: '대표의 인사말 · Praysound · 작품 소개',
     description: 'Praysound가 전하고 싶었던 위로가\n창작뮤지컬 <나지르>로 이어진\n여정을 소개합니다.',
     icon: '/images/landing-icon-1.webp',
     copyConfirmed: true,
@@ -36,7 +36,7 @@ export const LANDING_CARDS: LandingCard[] = [
   {
     to: '/people',
     title: '함께하는 사람들',
-    subtitle: '헤더진 · 스탭진 · 배우',
+    subtitle: '헤더진 · 팀장진 · 스탭진 · 배우',
     // 시안 미작성(1번 카드 복붙) — 임시 문구
     description: '각자의 자리에서 기도하며\n<나지르>를 함께 세워가는\n사람들을 소개합니다.',
     icon: '/images/landing-icon-3.webp',
