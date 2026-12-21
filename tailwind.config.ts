@@ -58,5 +58,7 @@ export default {
     // 노트북의 낮은 화면. 세부 페이지의 위 여백을 줄여 카드 끝까지 첫 화면에 담는 데 쓴다.
     // screens 에 raw 로 넣으면 `min-[1366px]:` 같은 임의 폭 변형을 못 쓰게 되어 변형으로 추가한다.
     plugin(({ addVariant }) => addVariant('short', '@media (min-width: 1280px) and (max-height: 800px)')),
+    // 두 단 화면이면서 아주 낮은 창. 넘버 소개가 조작부를 이미지 옆으로 옮길 때 쓴다.
+    plugin(({ addVariant }) => addVariant('low', '@media (min-width: 1024px) and (max-height: 680px)')),
   ],
 } satisfies Config;

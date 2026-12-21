@@ -6,6 +6,25 @@ type Playback = { clip: string; time: number; duration: number; playing: boolean
 
 const idle = (clip: string): Playback => ({ clip, time: 0, duration: 0, playing: false, failed: false });
 
+/**
+ * lg(1024)부터는 목록과 플레이어 전체가 창 높이에 들어오게 맞춘다. 휴대폰·태블릿은 그대로 쌓인다.
+ *
+ * --number-top  이 화면 위에 이미 쓰인 높이. 기본은 헤더(56, xl 80)이고, 위에 다른 것을 얹는
+ *               쪽이 --number-extra 로 더한다.
+ * --number-g    조작부와 위아래 여백의 단위. 창 높이를 따라 10~24px.
+ * --number-w    이미지 폭. 남은 높이에서 비율(1268:1177)로 구한다. 152px 는 조작부에서 여백을
+ *               뺀 높이(제목 58 + 막대 15 + 버튼 56 + 안내 21, 반올림 여유 2)다.
+ *
+ * 높이 680 이하에서 이대로 쌓으면 이미지가 270px 까지 줄어 손글씨를 읽을 수 없다. 그때만
+ * 조작부를 이미지 오른쪽에 세워 이미지를 크게 둔다. 목록도 행을 조금 좁혀 아래 64px 을 비운다
+ * (제목 묶음 76 + 목록 위 8 + 64 = 148). 왼쪽 아래 모서리에 뜨는 버튼이 마지막 곡을 가리지 않는다.
+ */
+const fit = [
+  '[--number-top:calc(56px+var(--number-extra,0px))] xl:[--number-top:calc(80px+var(--number-extra,0px))]',
+  '[--number-g:clamp(10px,2.3svh,24px)]',
+  '[--number-w:min(634px,calc((100svh-var(--number-top)-6*var(--number-g)-152px)*1.0773))]',
+].join(' ');
+
 /** 75.4 → `01:15` */
 export function formatTime(seconds: number): string {
   const s = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
@@ -83,23 +102,25 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
     'tap-target flex shrink-0 items-center justify-center rounded-full bg-ds-key2 text-ds-key1 transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
-    <section className="mx-auto max-w-content px-6 py-[clamp(48px,7vw,88px)] xl:px-8">
-      <div className="grid gap-x-16 gap-y-12 xl:grid-cols-[497px_1fr]">
+    <section
+      className={`mx-auto max-w-content px-6 py-[clamp(48px,7vw,88px)] lg:py-[var(--number-g)] xl:px-8 ${fit} low:[--number-w:min(634px,calc((100svh-var(--number-top)-2*var(--number-g))*1.0773),calc(100vw-640px))]`}
+    >
+      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(300px,1fr)_auto] lg:gap-x-8">
         <div>
-          <h1 className="font-heir text-[clamp(30px,4vw,45px)] leading-[1.4] tracking-[-0.025em] text-ds-text">
+          <h1 className="font-heir text-[clamp(30px,4vw,45px)] leading-[1.4] lg:text-[clamp(30px,5svh,45px)] lg:leading-[1.3] tracking-[-0.025em] text-ds-text">
             넘버 소개
           </h1>
-          <p className="mt-3 font-desc text-[15px] font-extralight leading-[2] text-ds-text/80">
+          <p className="mt-3 font-desc text-[15px] font-extralight leading-[2] text-ds-text/80 lg:mt-1 lg:leading-[1.7]">
             창작 뮤지컬 &lt;나지르&gt;의 넘버를 소개합니다
           </p>
-          <ol aria-label="넘버 목록" className="m-0 mt-10 list-none p-0">
+          <ol aria-label="넘버 목록" className="m-0 mt-10 list-none p-0 lg:mt-[var(--number-g)] low:!mt-2">
             {songs.map((s, i) => (
               <li key={s.id}>
                 <button
                   type="button"
                   aria-current={i === index ? 'true' : undefined}
                   onClick={() => setSelectedId(s.id)}
-                  className={`min-h-[44px] w-full py-1 text-left font-desc text-[16px] font-extralight leading-[1.6] transition-colors xl:min-h-[35px] ${
+                  className={`min-h-[44px] w-full py-1 text-left font-desc text-[16px] font-extralight leading-[1.6] transition-colors lg:min-h-[clamp(28px,calc((100svh-var(--number-top)-3*var(--number-g)-92px)/12),36px)] lg:py-0 low:!min-h-[clamp(26px,calc((100svh-var(--number-top)-var(--number-g)-148px)/12),36px)] ${
                     i === index ? 'text-ds-key2' : 'text-ds-text/80 hover:text-ds-text'
                   }`}
                 >
@@ -113,7 +134,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
         <div
           role="group"
           aria-label="넘버 플레이어"
-          className="mx-auto w-full max-w-[634px] overflow-hidden rounded-lg xl:mr-0"
+          className="mx-auto w-full max-w-[634px] overflow-hidden rounded-lg lg:w-[var(--number-w)] low:flex low:!w-auto low:max-w-none low:self-start"
         >
           {/*
             받은 이미지(3:4)는 아래 30%에 제목·시간·하트·다운로드까지 플레이어 그림이 그려져 있다.
@@ -125,15 +146,15 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
             <img
               src={song.imageUrl}
               alt={`${song.titleKo} 이미지`}
-              className="block aspect-[1268/1177] w-full object-cover object-top"
+              className="block aspect-[1268/1177] w-full object-cover object-top lg:w-[var(--number-w)] lg:shrink-0 low:self-start"
             />
           ) : (
-            <div className="flex aspect-[1268/1177] w-full items-center justify-center bg-ds-panel px-6 text-center font-heir text-[15px] leading-[2] text-ds-text/50">
+            <div className="flex aspect-[1268/1177] w-full lg:w-[var(--number-w)] lg:shrink-0 low:self-start items-center justify-center bg-ds-panel px-6 text-center font-heir text-[15px] leading-[2] text-ds-text/50">
               이미지가 아직 등록되지 않았습니다.
             </div>
           )}
 
-          <div className="bg-gradient-to-b from-[#242A2A] to-ds-panel pb-10 pt-6">
+          <div className="bg-gradient-to-b from-[#242A2A] to-ds-panel pb-10 pt-6 lg:pb-[calc(var(--number-g)/2)] lg:pt-[var(--number-g)] low:flex low:w-[240px] low:shrink-0 low:flex-col low:justify-center">
             <div aria-live="polite" className="px-6 text-center text-ds-key2">
               <p className="font-heir text-[22px] font-bold leading-[1.4]">{song.titleKo}</p>
               <p lang="en" className="mt-1 font-heir text-[16px] leading-[1.4]">
@@ -157,7 +178,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
               />
             )}
 
-            <div className="mx-auto mt-6 flex max-w-[496px] items-center gap-3 px-6 font-heir text-[15px] leading-none text-ds-key2">
+            <div className="mx-auto mt-6 flex max-w-[496px] items-center gap-3 px-6 lg:mt-[var(--number-g)] lg:w-full font-heir text-[15px] leading-none text-ds-key2">
               <span>{formatTime(state.time)}</span>
               <input
                 type="range"
@@ -184,7 +205,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
               <span>{formatTime(state.duration)}</span>
             </div>
 
-            <div className="mt-6 flex items-center justify-center gap-10 sm:gap-16">
+            <div className="mt-6 flex items-center justify-center gap-10 sm:gap-16 lg:mt-[var(--number-g)] low:!gap-5">
               <button
                 type="button"
                 aria-label="이전 곡"
@@ -199,7 +220,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
                 aria-label={state.playing ? '일시정지' : '재생'}
                 disabled={!playable}
                 onClick={toggle}
-                className={`${round} h-[60px] w-[60px] text-[28px]`}
+                className={`${round} h-[60px] w-[60px] text-[28px] lg:h-14 lg:w-14`}
               >
                 <Icon d={state.playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5v14l11-7z'} />
               </button>
@@ -214,7 +235,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
               </button>
             </div>
 
-            <p role="status" className="mt-6 min-h-[1.6em] px-6 text-center font-heir text-[13px] leading-[1.6] text-ds-text/60">
+            <p role="status" className="mt-6 min-h-[1.6em] lg:mt-[calc(var(--number-g)/2)] px-6 text-center font-heir text-[13px] leading-[1.6] text-ds-text/60">
               {!song.clipUrl ? '음원이 아직 준비되지 않았습니다.' : state.failed ? '음원을 불러오지 못했습니다.' : ''}
             </p>
           </div>
