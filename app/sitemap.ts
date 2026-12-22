@@ -3,7 +3,6 @@ import { getSiteUrl } from '@/lib/siteUrl';
 import { getContent } from '@/lib/content';
 import { ABOUT_SECTIONS } from '@/content/about';
 import { JOIN_SECTIONS } from '@/content/join';
-import { PROCESS_SECTIONS } from '@/content/process';
 
 export const revalidate = 3600;
 
@@ -18,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = [
     '/',
     ...ABOUT_SECTIONS.map((s) => `/about/${s.slug}`),
-    ...PROCESS_SECTIONS.map((s) => `/process/${s.slug}`),
+    '/numbers',
     '/people',
     ...JOIN_SECTIONS.map((s) => `/join/${s.slug}`),
     '/guestbook',

@@ -47,7 +47,7 @@ function patchFor(op: Exclude<ModerateOp, 'delete'>) {
  * 하트는 제작팀이 응원에 감사를 표시하는 boolean 하나다(C-3). 숨긴 글에도 켤 수 있다 —
  * 숨김을 풀면 바로 보이면 되고, 막을 이유가 없다.
  *
- * 작성자 본인이 지우는 경로는 두지 않기로 했다(C-1). 삭제 권한은 여기뿐이다.
+ * 작성자 본인은 등록할 때 정한 비밀번호로 공개 화면에서 지운다(C-1). 여기서는 비밀번호 없이 지운다.
  */
 export async function moderateEntry(
   _prev: ModerateState,

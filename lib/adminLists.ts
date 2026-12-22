@@ -41,7 +41,7 @@ export const ADMIN_LISTS: Record<string, ListConfig> = {
   },
   timeline: {
     key: 'timeline',
-    where: { path: '/process/schedule', label: '제작 과정 01 · 제작 일정' },
+    where: { path: '/join/schedule', label: '후원과 기도 02 · 제작 과정' },
     table: 'timeline_events',
     title: '제작 일정',
     columns: [
@@ -61,14 +61,14 @@ export const ADMIN_LISTS: Record<string, ListConfig> = {
   },
   budget: {
     key: 'budget',
-    where: { path: '/process/budget', label: '제작 과정 02 · 제작 예산' },
+    where: { path: '/join/budget', label: '후원과 기도 03 · 제작 예산' },
     table: 'budget_items',
     title: '제작 예산 항목',
     columns: [{ key: 'name', label: '항목명', type: 'text' }],
   },
   prayers: {
     key: 'prayers',
-    where: { path: '/join/prayer', label: '후원과 기도 02 · 기도 제목' },
+    where: { path: '/join/prayer', label: '후원과 기도 04 · 기도 제목' },
     table: 'prayers',
     title: '기도제목',
     columns: [{ key: 'text', label: '내용', type: 'textarea' }],

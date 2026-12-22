@@ -1,6 +1,7 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { CommentIcon } from './CommentIcon';
+import { DeleteNoteForm } from './DeleteNoteForm';
 import { HeartIcon } from './HeartIcon';
 import type { HeartToggleState } from '@/app/(site)/guestbook/actions';
 import { formatNoteDate, noteStyle, type GuestbookEntry, type GuestbookReply } from '@/lib/guestbook';
@@ -40,6 +41,7 @@ export function GuestbookNote({
 }) {
   const { background, slice, border, tapeAngle } = noteStyle(index);
   const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [heartState, heartFormAction, heartPending] = useActionState(
     heartAction ?? noopHeartAction,
     { ok: false, message: '', isHearted: entry.isHearted },
@@ -148,8 +150,23 @@ export function GuestbookNote({
               </span>
             )}
           </div>
-          <p className="font-griun text-[15px] leading-none">{formatNoteDate(entry.createdAt)}</p>
+          <div className="flex shrink-0 items-center gap-4">
+            {/* 삭제 비밀번호를 정한 글에만 나온다. 정하지 않은 글은 운영진만 지운다. */}
+            {entry.canSelfDelete && (
+              <button
+                type="button"
+                onClick={() => setDeleting((v) => !v)}
+                aria-expanded={deleting}
+                aria-label={`${entry.name}님의 글 삭제`}
+                className="tap-target cursor-pointer font-heir text-[13px] leading-none underline underline-offset-2 transition-opacity hover:opacity-70"
+              >
+                삭제
+              </button>
+            )}
+            <p className="font-griun text-[15px] leading-none">{formatNoteDate(entry.createdAt)}</p>
+          </div>
         </div>
+        {deleting && <DeleteNoteForm entryId={entry.id} onClose={() => setDeleting(false)} />}
         {heartAction && !heartState.ok && heartState.message && (
           <p role="alert" className="mt-2 font-griun text-[13px] leading-[1.4] text-ds-text/70">
             {heartState.message}

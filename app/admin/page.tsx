@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { emailToUsername } from '@/lib/adminUsername';
 import { ADMIN_LISTS } from '@/lib/adminLists';
 import { getVisitStats } from './visitStats';
+import { NumberHearts } from './NumberHearts';
 import { barHeights } from '@/lib/visits';
 import { logout } from './actions';
 
@@ -25,6 +26,12 @@ export default async function AdminPage() {
     .from('guestbook_entries')
     .select('id', { count: 'exact', head: true })
     .eq('is_held', true);
+
+  // 곡별 하트 집계. 0016 이 적용되기 전에는 조회가 실패하므로 그 자리에 안내만 둔다.
+  const { data: heartRows, error: heartError } = await supabase.rpc('get_number_heart_counts');
+  const heartCounts = Object.fromEntries(
+    ((heartRows ?? []) as { song_id: string; hearts: number }[]).map((r) => [r.song_id, Number(r.hearts)]),
+  );
 
   return (
     <section className="max-w-[760px] mx-auto px-5 py-[clamp(32px,6vw,56px)]">
@@ -70,6 +77,14 @@ export default async function AdminPage() {
       ) : (
         <p className="text-sm text-ds-text/50 mb-8">방문자 집계 준비 중입니다.</p>
       )}
+      <div className="mb-10">
+        <h2 className="mb-1 font-heir text-lg text-ds-key2">넘버 하트</h2>
+        {heartError ? (
+          <p className="text-sm text-ds-text/50">넘버 하트 집계 준비 중입니다.</p>
+        ) : (
+          <NumberHearts counts={heartCounts} />
+        )}
+      </div>
       <div className="grid gap-3 mb-10">
         <Link
           href="/admin/content"

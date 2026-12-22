@@ -12,7 +12,7 @@ import {
   PAGE_SIZE,
 } from './guestbook';
 
-const valid = { name: '정은수', message: '응원합니다', honeypot: '', elapsedMs: 5000 };
+const valid = { name: '정은수', message: '응원합니다', password: '1234', honeypot: '', elapsedMs: 5000 };
 
 describe('checkSubmission', () => {
   it('accepts an ordinary submission', () => {
@@ -51,6 +51,16 @@ describe('checkSubmission', () => {
       ok: false,
       reason: 'message',
     });
+  });
+
+  it('삭제 비밀번호는 비워 둘 수 있고, 정하면 4~20자다', () => {
+    for (const password of [undefined, null, '']) {
+      expect(checkSubmission({ ...valid, password })).toEqual({ ok: true });
+    }
+    for (const password of ['123', 'a'.repeat(21), 1234]) {
+      expect(checkSubmission({ ...valid, password })).toEqual({ ok: false, reason: 'password' });
+    }
+    expect(checkSubmission({ ...valid, password: 'a'.repeat(20) })).toEqual({ ok: true });
   });
 
   it('allows a message that sits exactly on the limit', () => {

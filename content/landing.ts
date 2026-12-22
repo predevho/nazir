@@ -1,5 +1,5 @@
 /**
- * 랜딩 카드 5개. 문구는 Figma `개발자용 페이지` > `랜딩페이지`(355:945)에서 그대로 옮겼다.
+ * 랜딩 카드 5개. 순서와 주소는 상단 메뉴(content/nav.ts)와 같다. 문구는 Figma `개발자용 페이지` > `랜딩페이지`(355:945)에서 그대로 옮겼다.
  *
  * ⚠️ 시안의 3·4·5번 카드 설명은 1번 카드 문구가 그대로 복붙돼 있어(미작성 상태)
  * 각 섹션에 맞는 임시 문구를 넣었다. 클라이언트 확정 문구가 오면 교체할 것
@@ -26,12 +26,13 @@ export const LANDING_CARDS: LandingCard[] = [
     copyConfirmed: true,
   },
   {
-    to: '/process',
-    title: '제작 과정',
-    subtitle: '제작 일정 · 제작 예산',
-    description: '<나지르>가 무대에 오르기까지\n준비 과정과 앞으로의 필요를\n공유합니다.',
+    to: '/numbers',
+    title: '넘버 소개',
+    subtitle: '<나지르>를 채우는 12곡의 노래',
+    // 시안에 없던 카드 — 임시 문구
+    description: '장면마다 담긴 이야기와\n그 마음을 노래하는\n넘버를 소개합니다.',
     icon: '/images/landing-icon-2.webp',
-    copyConfirmed: true,
+    copyConfirmed: false,
   },
   {
     to: '/people',
@@ -45,7 +46,7 @@ export const LANDING_CARDS: LandingCard[] = [
   {
     to: '/join',
     title: '후원과 기도',
-    subtitle: '후원으로 함께하기 · 기도로 동참하기',
+    subtitle: '후원 · 제작 과정 · 제작 예산 · 기도',
     // 시안 미작성(1번 카드 복붙) — 임시 문구
     description: '이 무대가 온전히 세워지도록\n후원과 기도로 함께해 주세요.',
     icon: '/images/landing-icon-4.webp',

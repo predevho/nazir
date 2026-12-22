@@ -57,6 +57,19 @@
   src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
 }
 
+/* 비밀번호 칸의 가림 문자를 * 로 보이게 한다. 브라우저는 type="password" 의 글자를 • 또는 ● 로 바꿔
+   그리는데, 그 두 글자의 모양만 * 인 글꼴이다. 입력칸은 기본 그대로라 커서·선택·붙여넣기·낭독기 동작이
+   바뀌지 않고, 글꼴이 먹지 않는 브라우저에서는 원래의 점으로 보일 뿐 글자가 드러나지 않는다.
+   첫 글자를 칠 때 받으러 가면 잠깐 비어 보이므로 파일 대신 여기에 넣었다. 직접 만든 글꼴이다. */
+@font-face {
+  font-family: 'Password Mask';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAFYAAoAAAAAAqwAAAEPAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAo8UAE2AiQDBgsGAAQgBXIHIBsFAiCuBuxm4QsWEdEGLrC4OKa+2WzP9PFQ7XVvdy+Brlo7alHYCJXxaJQAGaEQ+qMcyvWBc64SvMU28CiMqieffqYRvQb+G+C6/l8/4LzWy29tGZ0cX+XOl5MGRnkibVEYWeAhS7ZHQVQFV1QO8TXSQG8EHSazAK7PLn2pzicAAHSQKKwpgTXNI+bNS1x3Qb4m9FxOAIAEDYVlrAMaoFprLxS69GyNLmv3zo+8v+9/qNXVRK3+qQMgELy+//NQItQ3fGn9ULluMWf5QUkQlF2Ug67nTAAAIgd0gbSsQAIAoHkSIKwgQJqzokRbEHasxUir7icfTXH1MPV5QBOYTDadUYwzFZhUDInMohYYwQwAAAA=') format('woff2');
+  unicode-range: U+2A, U+2022, U+25CF;
+}
+
 html, body { margin: 0; padding: 0; background: #0B0A0E; }
 * { box-sizing: border-box; }
 body {
