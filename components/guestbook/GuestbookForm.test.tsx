@@ -30,7 +30,25 @@ describe('GuestbookForm', () => {
     const { container } = render(<GuestbookForm />);
     const row = container.querySelector('form > div');
     expect(row?.className).toContain('flex-col');
-    expect(row?.className).toContain('sm:flex-row');
+    expect(row?.className).toContain('sm:grid');
+  });
+
+  it('한 줄일 때 좌우 칸 폭이 같아 메시지 칸이 폼 중심에 온다', () => {
+    const { container } = render(<GuestbookForm />);
+    const row = container.querySelector('form > div');
+    const columns = [...(row?.className ?? '').matchAll(/grid-cols-\[(\w+)_minmax\(0,1fr\)_(\w+)\]/g)];
+    expect(columns).toHaveLength(2);
+    for (const [, left, right] of columns) expect(left).toBe(right);
+    // 가운데 칸이 메시지여야 좌우 폭을 맞춘 뜻이 있다.
+    expect(row?.children).toHaveLength(3);
+    expect(row?.children[1]).toContainElement(screen.getByLabelText('메시지'));
+  });
+
+  it('안내 문구를 폼 중심에 정렬한다', () => {
+    render(<GuestbookForm />);
+    const help = document.getElementById('guestbook-password-help');
+    expect(help).toHaveClass('text-center');
+    expect(help?.className).not.toMatch(/text-(right|left)/);
   });
 
   it('보류됐을 때 무엇에 걸렸는지는 알려주지 않는다', async () => {

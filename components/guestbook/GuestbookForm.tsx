@@ -81,9 +81,13 @@ export function GuestbookForm() {
 
         입력 글자는 모바일에서 16px이다. 15px 이하면 iOS 사파리가 포커스할 때
         화면을 확대해 버리고, 확대된 상태로 남아 이후 스크롤이 어긋난다.
+
+        한 줄일 때는 좌우 칸을 같은 폭으로 잡아 메시지 칸을 폼 중심축에 둔다.
+        왼쪽 칸은 이름, 오른쪽 칸은 비밀번호와 화살표다.
+        비밀번호 칸만 글꼴이 달라 줄 높이가 어긋나므로 세 칸과 화살표의 높이를 h-8로 맞춘다.
       */}
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-4">
-        <label className="sm:flex-none">
+      <div className="flex flex-col gap-5 sm:grid sm:grid-cols-[180px_minmax(0,1fr)_180px] sm:items-end sm:gap-4 md:grid-cols-[190px_minmax(0,1fr)_190px]">
+        <label className="block">
           <span className="sr-only">이름</span>
           <input
             value={name}
@@ -92,10 +96,10 @@ export function GuestbookForm() {
             required
             autoComplete="off"
             placeholder="이름"
-            className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-heir text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:w-[110px] sm:text-[15px]"
+            className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-heir text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:h-8 sm:text-[15px]"
           />
         </label>
-        <label className="min-w-0 sm:flex-1">
+        <label className="block min-w-0">
           <span className="sr-only">메시지</span>
           <input
             value={message}
@@ -104,36 +108,38 @@ export function GuestbookForm() {
             required
             autoComplete="off"
             placeholder="메시지를 남겨주세요"
-            className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-heir text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:text-[15px]"
+            className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-heir text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:h-8 sm:text-[15px]"
           />
         </label>
-        <label className="sm:flex-none">
-          <span className="sr-only">삭제 비밀번호 (선택)</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={PASSWORD_MIN}
-            maxLength={PASSWORD_MAX}
-            autoComplete="new-password"
-            aria-describedby="guestbook-password-help"
-            placeholder="삭제 비밀번호 (선택)"
-            className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-mask text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:w-[150px] sm:text-[15px]"
-          />
-        </label>
-        <button
-          type="submit"
-          disabled={status.kind === 'sending'}
-          aria-label="응원 남기기"
-          className="tap-target flex h-11 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded border border-ds-key2/50 font-heir text-[16px] text-ds-text transition-colors hover:text-ds-key2 disabled:opacity-40 sm:h-auto sm:w-auto sm:rounded-none sm:border-0 sm:pb-2 sm:text-[18px]"
-        >
-          {/* 한 줄 폼에서는 시안대로 화살표만, 쌓였을 때는 무엇을 누르는지 글자로 밝힌다. */}
-          <span className="sm:hidden">응원 남기기</span>
-          <Chevron dir="right" />
-        </button>
+        <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-end sm:gap-4">
+          <label className="block min-w-0 sm:flex-1">
+            <span className="sr-only">삭제 비밀번호 (선택)</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={PASSWORD_MIN}
+              maxLength={PASSWORD_MAX}
+              autoComplete="new-password"
+              aria-describedby="guestbook-password-help"
+              placeholder="삭제 비밀번호 (선택)"
+              className="w-full border-0 border-b border-ds-text/40 bg-transparent pb-2 text-center font-mask text-[16px] text-ds-text outline-none placeholder:text-ds-text/40 focus:border-ds-key2 sm:h-8 sm:text-[15px]"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={status.kind === 'sending'}
+            aria-label="응원 남기기"
+            className="tap-target flex h-11 w-full flex-none cursor-pointer items-center justify-center gap-2 rounded border border-ds-key2/50 font-heir text-[16px] text-ds-text transition-colors hover:text-ds-key2 disabled:opacity-40 sm:h-8 sm:w-auto sm:rounded-none sm:border-0 sm:border-b sm:border-transparent sm:pb-2 sm:text-[18px]"
+          >
+            {/* 한 줄 폼에서는 시안대로 화살표만, 쌓였을 때는 무엇을 누르는지 글자로 밝힌다. */}
+            <span className="sm:hidden">응원 남기기</span>
+            <Chevron dir="right" />
+          </button>
+        </div>
       </div>
 
-      <p id="guestbook-password-help" className="mt-3 break-keep text-center font-heir text-[13px] leading-[1.6] text-ds-text/50 sm:text-right">
+      <p id="guestbook-password-help" className="mt-3 text-balance break-keep text-center font-heir text-[13px] leading-[1.6] text-ds-text/50">
         비밀번호는 선택입니다. {PASSWORD_MIN}~{PASSWORD_MAX}자로 정해 두면 내 글을 직접 지울 수 있고, 비워 두면 관리자만 지울 수 있습니다.
       </p>
 
