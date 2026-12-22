@@ -42,6 +42,11 @@ describe('PeopleGrid', () => {
     expect(screen.getByRole('img', { name: '정은수' })).toBeInTheDocument();
   });
 
+  it('한 줄을 채우지 못한 카드는 가운데로 모은다', () => {
+    render(<PeopleGrid members={[member()]} />);
+    expect(screen.getByRole('list')).toHaveClass('flex-wrap', 'justify-center');
+  });
+
   it('shows an empty state instead of a bare grid', () => {
     render(<PeopleGrid members={[]} />);
     expect(screen.getByText('등록된 구성원이 없습니다.')).toBeInTheDocument();

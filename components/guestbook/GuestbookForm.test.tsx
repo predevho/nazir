@@ -80,7 +80,7 @@ describe('GuestbookForm', () => {
     await user.type(screen.getByLabelText('이름'), '가은');
     await user.type(screen.getByLabelText('메시지'), '응원합니다');
     await user.click(screen.getByRole('button', { name: '응원 남기기' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('등록되었습니다');
+    expect((await screen.findByRole('status')).textContent).toBe('등록되었습니다.');
     expect(JSON.parse(String(fetch.mock.calls[0][1].body))).toMatchObject({ password: '' });
   });
 });
