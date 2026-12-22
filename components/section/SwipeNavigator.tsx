@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { readSwipe, type Neighbors } from '@/lib/sectionNav';
-import { SwipeHint, hintAlreadySeen, markHintSeen } from './SwipeHint';
+import { SwipeHint } from './SwipeHint';
 
 /**
  * 손가락으로 좌우로 밀어 이전·다음 세부 페이지로 넘긴다
@@ -23,6 +23,13 @@ import { SwipeHint, hintAlreadySeen, markHintSeen } from './SwipeHint';
 /** 방금 넘긴 방향. 다음 화면이 어느 쪽에서 들어와야 하는지 알려준다. */
 let cameFrom: 'prev' | 'next' | null = null;
 
+/**
+ * 안내를 이미 보여준 묶음(`/about`, `/join`). 묶음에 들어올 때마다 한 번 띄우고,
+ * 그 안에서 장을 넘기는 동안에는 되풀이하지 않는다. 묶음을 벗어나면 비운다.
+ */
+let guided: string | null = null;
+
+const HINT_MS = 6000;
 const DRAG_START_PX = 8;
 const ENTER_MS = 260;
 const SETTLE_MS = 200;
@@ -44,6 +51,8 @@ export function SwipeNavigator({
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const axis = useRef<'undecided' | 'x' | 'y'>('undecided');
+  /** 편지처럼 스스로 넘기는 영역에서 시작한 손짓. 페이지는 두고 안내만 치운다. */
+  const inner = useRef(false);
   const [hint, setHint] = useState(false);
 
   /** 들어올 때 반대쪽에서 밀려 들어온다. */
@@ -61,31 +70,34 @@ export function SwipeNavigator({
     );
   }, [pathname]);
 
-  /** 처음 온 손가락 기기에만 코치마크를 띄운다. */
-  useEffect(() => {
-    if (!neighbors.next) return;
-    if (typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return;
-    if (hintAlreadySeen()) return;
-    setHint(true);
-    const timer = setTimeout(dismissHint, 6000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [neighbors.next]);
+  const section = (neighbors.next ?? neighbors.prev)?.href.replace(/\/[^/]+$/, '');
 
-  function dismissHint() {
-    setHint(false);
-    markHintSeen();
-  }
+  /** 손가락 기기에서 묶음에 들어올 때마다 안내를 띄운다. */
+  useEffect(() => {
+    if (!section) return;
+    if (typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return;
+    if (guided !== section) {
+      guided = section;
+      setHint(true);
+    }
+    return () => {
+      // 정리되는 시점의 주소는 이미 옮겨 간 곳이다.
+      if (!window.location.pathname.startsWith(`${section}/`)) guided = null;
+    };
+  }, [section]);
+
+  useEffect(() => {
+    if (!hint) return;
+    const timer = setTimeout(() => setHint(false), HINT_MS);
+    return () => clearTimeout(timer);
+  }, [hint]);
 
   function shift(px: number) {
     if (box.current) box.current.style.transform = px ? `translateX(${px}px)` : '';
   }
 
   function onTouchStart(e: React.TouchEvent) {
-    if ((e.target as HTMLElement).closest?.('[data-swipe-ignore]')) {
-      start.current = null;
-      return;
-    }
+    inner.current = Boolean((e.target as HTMLElement).closest?.('[data-swipe-ignore]'));
     const t = e.touches[0];
     start.current = { x: t.clientX, y: t.clientY };
     axis.current = 'undecided';
@@ -102,9 +114,9 @@ export function SwipeNavigator({
       if (Math.abs(dx) < DRAG_START_PX && Math.abs(dy) < DRAG_START_PX) return;
       // 세로가 조금이라도 우세하면 스크롤에 양보한다. 한번 정하면 이 제스처 동안 바뀌지 않는다.
       axis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (axis.current === 'x' && hint) dismissHint();
+      if (axis.current === 'x') setHint(false);
     }
-    if (axis.current !== 'x') return;
+    if (axis.current !== 'x' || inner.current) return;
 
     // 넘어갈 곳이 없는 쪽으로 밀면 저항을 준다 — 끝이라는 것이 손끝으로 전해진다.
     const hasTarget = dx < 0 ? neighbors.next : neighbors.prev;
@@ -116,7 +128,7 @@ export function SwipeNavigator({
     start.current = null;
     const wasHorizontal = axis.current === 'x';
     axis.current = 'undecided';
-    if (!from || !wasHorizontal) return;
+    if (!from || !wasHorizontal || inner.current) return;
 
     const t = e.changedTouches[0];
     const dx = t.clientX - from.x;
@@ -150,9 +162,10 @@ export function SwipeNavigator({
   }
 
   return (
-    <div ref={box} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-      {children}
-      <SwipeHint visible={hint} onDismiss={dismissHint} />
+    <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+      <div ref={box}>{children}</div>
+      {/* 밀리는 본문 밖에 둔다. 안에 두면 본문이 움직일 때 화면 고정이 풀려 함께 밀린다. */}
+      <SwipeHint visible={hint} back={!neighbors.next} onDismiss={() => setHint(false)} />
     </div>
   );
 }

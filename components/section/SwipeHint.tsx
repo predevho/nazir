@@ -1,52 +1,59 @@
 'use client';
 import { Chevron } from '@/components/ui/Chevron';
 
-/** 한 번 보고 나면 다시 띄우지 않는다. 기기별로 남는 값이라 서버는 모른다. */
-export const SWIPE_HINT_KEY = 'nazir:swipe-hint-seen';
-
-export function hintAlreadySeen(): boolean {
-  // 사파리 시크릿 모드처럼 접근 자체가 예외를 던지는 환경이 있다.
-  // 못 읽으면 "아직 안 봤다"로 보고 안내를 띄운다 — 한 번 더 보는 쪽이 못 보는 쪽보다 낫다.
-  try {
-    return localStorage.getItem(SWIPE_HINT_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export function markHintSeen() {
-  try {
-    localStorage.setItem(SWIPE_HINT_KEY, '1');
-  } catch {
-    /* 저장 못 해도 이번 방문 동안은 state 로 숨겨진다 */
-  }
-}
-
 /**
- * 좌우로 밀어 넘길 수 있다는 것을 처음 온 사람에게 한 번만 알리는 코치마크.
+ * 좌우로 밀어 넘길 수 있다는 안내.
  *
  * 스와이프는 화면에 아무 흔적을 남기지 않아서, 알려주지 않으면 있는 줄도 모른다.
- * 반대로 매번 띄우면 잔소리가 되므로 기기당 한 번이다.
+ * 언제 띄울지는 SwipeNavigator 가 정한다.
  *
- * 손가락 기기에서만 뜬다 — 좁은 데스크톱 창에는 스와이프가 없다.
+ * `back` 은 다음 장이 없는 마지막 장이다. 손짓과 문구를 반대 방향으로 바꾼다.
  */
-export function SwipeHint({ visible, onDismiss }: { visible: boolean; onDismiss: () => void }) {
+export function SwipeHint({
+  visible,
+  back,
+  onDismiss,
+}: {
+  visible: boolean;
+  back: boolean;
+  onDismiss: () => void;
+}) {
   return (
     <div
       aria-hidden={!visible}
-      className={`pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-6 transition-opacity duration-300 md:hidden ${
+      className={`pointer-events-none fixed inset-x-0 bottom-[max(32px,env(safe-area-inset-bottom))] z-50 flex justify-center px-6 transition-opacity duration-300 ${
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
       <button
         type="button"
-        // 안내를 눌러 바로 치울 수 있게 한다. 그 자체가 "봤다"는 신호다.
+        // 눌러서 바로 치울 수 있다.
         onClick={onDismiss}
         tabIndex={visible ? 0 : -1}
-        className={`${visible ? 'pointer-events-auto' : ''} flex items-center gap-2 rounded-full border border-ds-key2/40 bg-ds-panel/90 px-4 py-2 font-heir text-[13px] leading-none text-ds-text shadow-lg backdrop-blur-sm`}
+        className={`${visible ? 'pointer-events-auto' : ''} flex w-full max-w-[342px] items-center gap-4 rounded-lg border border-ds-key2/60 bg-ds-panel/95 px-6 py-5 text-left font-heir text-ds-text shadow-lg backdrop-blur-sm`}
       >
-        <Chevron dir="left" className="motion-safe:animate-swipe-nudge text-[16px] text-ds-key2" />
-        왼쪽으로 밀어 다음 장으로
+        <span aria-hidden className={`flex shrink-0 items-center text-ds-key2 ${back ? '-scale-x-100' : ''}`}>
+          <Chevron dir="left" className="text-[20px]" />
+          <svg
+            viewBox="0 0 24 24"
+            focusable="false"
+            className="ml-3 h-9 w-9 animate-swipe-nudge"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10" />
+            <path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+          </svg>
+        </span>
+        <span className="min-w-0 break-keep">
+          <span className="block text-[17px] leading-[1.5]">옆으로 밀어서 넘겨 보세요</span>
+          <span className="mt-1 block text-[14px] leading-[1.5] text-ds-text/70">
+            {back ? '오른쪽으로 밀면 이전 장' : '왼쪽으로 밀면 다음 장'}
+          </span>
+        </span>
       </button>
     </div>
   );

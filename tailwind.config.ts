@@ -41,10 +41,10 @@ export default {
         },
         riseIn: { from: { opacity: '0', transform: 'translateY(14px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         glow: { '0%,100%': { opacity: '.55' }, '50%': { opacity: '.9' } },
-        // 스와이프 코치마크의 화살표. 미는 방향을 손짓처럼 되풀이해 보여준다.
+        // 스와이프 안내의 손 모양. 미는 방향을 손짓처럼 되풀이해 보여준다.
         swipeNudge: {
           '0%,100%': { transform: 'translateX(0)', opacity: '.55' },
-          '50%': { transform: 'translateX(-4px)', opacity: '1' },
+          '50%': { transform: 'translateX(-10px)', opacity: '1' },
         },
       },
       animation: {

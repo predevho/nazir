@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { SwipeNavigator } from './SwipeNavigator';
-import { SWIPE_HINT_KEY } from './SwipeHint';
 
 const push = vi.fn();
 vi.mock('next/navigation', () => ({
@@ -35,7 +34,7 @@ function drag(el: HTMLElement, from: [number, number], to: [number, number]) {
 
 beforeEach(() => {
   push.mockClear();
-  localStorage.clear();
+  history.replaceState(null, '', '/');
   setDevice({ coarse: true });
   vi.useFakeTimers({ shouldAdvanceTime: true });
 });
@@ -53,7 +52,7 @@ const view = (n = neighbors) =>
         <span>편지</span>
       </div>
     </SwipeNavigator>,
-  ).container.firstElementChild as HTMLElement;
+  ).container.firstElementChild!.firstElementChild as HTMLElement;
 
 describe('SwipeNavigator — 손가락을 따라가는 이동', () => {
   it('미는 동안 본문이 손가락만큼 따라온다', () => {
@@ -105,50 +104,81 @@ describe('SwipeNavigator — 손가락을 따라가는 이동', () => {
   });
 });
 
-describe('SwipeNavigator — 코치마크', () => {
-  const label = '왼쪽으로 밀어 다음 장으로';
+describe('SwipeNavigator — 옆으로 밀기 안내', () => {
+  const hint = () => screen.getByText('옆으로 밀어서 넘겨 보세요').closest('div');
+  const shown = () => hint()?.getAttribute('aria-hidden') === 'false';
+  const at = (path: string) => history.replaceState(null, '', path);
 
-  it('손가락 기기에서 처음 오면 안내가 뜬다', () => {
+  it('손가락 기기에서 들어오면 뜨고, 마우스 기기에는 뜨지 않는다', () => {
     view();
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'false');
-  });
-
-  it('마우스 기기에는 뜨지 않는다 — 스와이프가 없다', () => {
+    expect(shown()).toBe(true);
+    cleanup();
     setDevice({ coarse: false });
     view();
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
+    expect(shown()).toBe(false);
   });
 
-  it('마지막 장에는 뜨지 않는다 — 넘길 다음이 없다', () => {
-    view({ prev: neighbors.prev });
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('한 번 본 기기에서는 다시 뜨지 않는다', () => {
-    localStorage.setItem(SWIPE_HINT_KEY, '1');
+  it('묶음 안에서 장을 넘기는 동안은 다시 띄우지 않고, 나갔다 들어오면 다시 띄운다', () => {
+    at('/about/praysound');
     view();
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
+    expect(shown()).toBe(true);
+    at('/about/work');
+    cleanup();
+    view();
+    expect(shown()).toBe(false);
+    at('/people');
+    cleanup();
+    at('/about/work');
+    view();
+    expect(shown()).toBe(true);
   });
 
-  it('실제로 밀어 보면 사라지고 다시 뜨지 않는다', () => {
+  it('다른 묶음으로 바로 옮겨도 띄운다', () => {
+    at('/about/praysound');
+    view();
+    at('/join/schedule');
+    cleanup();
+    view({ prev: { href: '/join/support', label: '01' }, next: { href: '/join/budget', label: '03' } });
+    expect(shown()).toBe(true);
+  });
+
+  it('방향에 맞게 안내한다. 마지막 장에서는 이전 장을 알려준다', () => {
+    view();
+    expect(screen.getByText('왼쪽으로 밀면 다음 장')).toBeInTheDocument();
+    cleanup();
+    view({ prev: neighbors.prev } as typeof neighbors);
+    expect(shown()).toBe(true);
+    expect(screen.getByText('오른쪽으로 밀면 이전 장')).toBeInTheDocument();
+  });
+
+  it('옆으로 밀면 사라진다. 편지를 넘겨도 같고, 위아래로 훑을 때는 남는다', () => {
     const box = view();
-    drag(box, [300, 400], [150, 405]);
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
-    expect(localStorage.getItem(SWIPE_HINT_KEY)).toBe('1');
+    drag(box, [300, 400], [295, 200]);
+    expect(shown()).toBe(true);
+    drag(screen.getByText('편지'), [300, 400], [150, 405]);
+    expect(shown()).toBe(false);
+    expect(push).not.toHaveBeenCalled();
   });
 
-  it('눌러서 치울 수 있다', () => {
+  it('안내 위에서 밀어도 다음 장으로 넘어간다', () => {
     view();
-    fireEvent.click(screen.getByText(label));
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
-    expect(localStorage.getItem(SWIPE_HINT_KEY)).toBe('1');
+    drag(screen.getByText('옆으로 밀어서 넘겨 보세요'), [300, 700], [150, 705]);
+    expect(push).toHaveBeenCalledWith('/about/work');
   });
 
-  it('가만히 두면 잠시 뒤 알아서 사라진다', () => {
+  it('눌러서 치울 수 있고, 가만히 두면 6초 뒤 사라진다', () => {
+    view();
+    fireEvent.click(screen.getByText('옆으로 밀어서 넘겨 보세요'));
+    expect(shown()).toBe(false);
+    cleanup();
     view();
     act(() => {
-      vi.advanceTimersByTime(6000);
+      vi.advanceTimersByTime(5900);
     });
-    expect(screen.getByText(label).closest('div')).toHaveAttribute('aria-hidden', 'true');
+    expect(shown()).toBe(true);
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(shown()).toBe(false);
   });
 });
