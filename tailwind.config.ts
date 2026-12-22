@@ -27,6 +27,8 @@ export default {
         desc: ["'Nazir Sans'", "'Apple SD Gothic Neo'", 'Pretendard', "'Noto Sans KR'", 'sans-serif'],
         // 작품 소개의 시놉시스 본문 전용. Pretendard Regular(400).
         read: ["'Nazir Read'", 'Pretendard', "'Apple SD Gothic Neo'", "'Noto Sans KR'", 'sans-serif'],
+        // 비밀번호 칸 전용. 가림 문자만 * 로 그리고 안내 글자(placeholder)는 빛의계승자로 나온다.
+        mask: ["'Password Mask'", "'Heir of Light'", 'serif'],
         // 관리자 화면의 수치·레이블용. 시안에는 없는 영역이라 시스템 폰트로 충분하다.
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },

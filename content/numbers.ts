@@ -4,6 +4,9 @@
  * 5·6번 이미지와 클립 전부는 아직 받지 못해 비워 두었다. 받으면 경로만 채우면 된다.
  * 클립에는 원곡 전체가 아니라 전달받은 짧은 음원만 넣는다.
  */
+/** 초대 그림의 종류. light 는 빛과 음표, moon 은 초승달과 별. */
+export type InviteMotif = 'light' | 'moon';
+
 export interface NumberSong {
   id: string;
   titleKo: string;
@@ -15,6 +18,11 @@ export interface NumberSong {
   imageUrl: string | null;
   /** 없으면 재생과 탐색이 비활성화된다. */
   clipUrl: string | null;
+  /**
+   * 이미지도 클립도 없는 동안 플레이어 대신 보여줄 공연 초대 카드.
+   * 둘 중 하나라도 채우면 저절로 일반 플레이어로 돌아간다. 이 값은 지우지 않아도 된다.
+   */
+  invite?: InviteMotif;
 }
 
 const TITLES: [ko: string, en: string][] = [
@@ -32,13 +40,14 @@ const TITLES: [ko: string, en: string][] = [
   ['한 걸음 한 걸음', 'Walk with You'],
 ];
 
-/** 이미지를 받지 못한 곡 번호. */
-const NO_IMAGE = [5, 6];
+/** 이미지를 받지 못한 곡 번호와 그 자리에 둘 초대 그림. */
+const INVITES: Record<number, InviteMotif> = { 5: 'light', 6: 'moon' };
 
 export const NUMBER_SONGS: NumberSong[] = TITLES.map(([titleKo, titleEn], i) => ({
   id: `number-${i + 1}`,
   titleKo,
   titleEn,
-  imageUrl: NO_IMAGE.includes(i + 1) ? null : `/images/number-${i + 1}.webp`,
+  imageUrl: INVITES[i + 1] ? null : `/images/number-${i + 1}.webp`,
   clipUrl: null,
+  ...(INVITES[i + 1] && { invite: INVITES[i + 1] }),
 }));

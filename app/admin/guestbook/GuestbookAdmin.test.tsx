@@ -171,4 +171,23 @@ describe('GuestbookAdmin', () => {
     expect(badge).toBeDefined();
     expect(badge!.querySelector('[aria-hidden]')).toHaveTextContent('♥');
   });
+
+  it('안내에는 방금 한 동작의 결과가 나온다', async () => {
+    const user = userEvent.setup();
+    render(
+      <GuestbookAdmin
+        entries={[entry()]}
+        moderateAction={async () => ({ ok: true, message: '하트 결과' })}
+        replyAction={async () => ({ ok: true, message: '답글 결과' })}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: '하트 보내기' }));
+    expect(await screen.findByText('하트 결과')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '+ 답글 달기' }));
+    await user.click(screen.getByRole('button', { name: '답글 남기기' }));
+    expect(await screen.findByText('답글 결과')).toBeInTheDocument();
+    expect(screen.queryByText('하트 결과')).toBeNull();
+    await user.click(screen.getByRole('button', { name: '숨기기' }));
+    expect(await screen.findByText('하트 결과')).toBeInTheDocument();
+  });
 });

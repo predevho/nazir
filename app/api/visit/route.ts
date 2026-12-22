@@ -1,16 +1,7 @@
 import { NextResponse } from 'next/server';
-import { createHash } from 'crypto';
 import { createReadClient } from '@/lib/supabase/read';
+import { hashIp } from '@/lib/requestHash';
 import { isBotUserAgent } from '@/lib/visitorGuard';
-
-function hashIp(req: Request): string {
-  const ip =
-    req.headers.get('x-real-ip') ||
-    (req.headers.get('x-forwarded-for') || '').split(',')[0].trim();
-  if (!ip) return '';
-  const salt = process.env.VISIT_IP_SALT || 'nazir-visit';
-  return createHash('sha256').update(`${ip}:${salt}`).digest('hex');
-}
 
 export async function POST(req: Request) {
   try {

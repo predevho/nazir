@@ -14,7 +14,7 @@ describe('Home', () => {
     render(<Home />);
     expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
       '/about',
-      '/process',
+      '/numbers',
       '/people',
       '/join',
       '/guestbook',

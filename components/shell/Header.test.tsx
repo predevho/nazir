@@ -10,7 +10,7 @@ describe('Header', () => {
   it('renders the five nav links from the design', () => {
     pathname.current = '/';
     render(<Header />);
-    for (const label of ['나지르에 대하여', '제작 과정', '함께하는 사람들', '후원과 기도', '응원 게시판']) {
+    for (const label of ['나지르에 대하여', '넘버 소개', '함께하는 사람들', '후원과 기도', '응원 게시판']) {
       expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
     }
   });
@@ -19,7 +19,7 @@ describe('Header', () => {
     pathname.current = '/about';
     render(<Header />);
     expect(screen.getByRole('link', { name: '나지르에 대하여' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: '제작 과정' })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: '넘버 소개' })).not.toHaveAttribute('aria-current');
   });
 
   it('활성 메뉴는 밑줄 없이 금색으로만 표시한다', () => {
@@ -76,7 +76,7 @@ describe('Header — 모바일 햄버거', () => {
     const toggle = screen.getByRole('button', { name: '메뉴 열기' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     // 접혀 있을 때는 데스크톱 메뉴 한 벌만 있다
-    expect(screen.getAllByRole('link', { name: '제작 과정' })).toHaveLength(1);
+    expect(screen.getAllByRole('link', { name: '넘버 소개' })).toHaveLength(1);
   });
 
   it('opens the menu and exposes the links', async () => {
@@ -85,7 +85,7 @@ describe('Header — 모바일 햄버거', () => {
     render(<Header />);
     await user.click(screen.getByRole('button', { name: '메뉴 열기' }));
     expect(screen.getByRole('button', { name: '메뉴 닫기' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('link', { name: '제작 과정' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: '넘버 소개' })).toHaveLength(2);
   });
 
   it('closes again after tapping a link so the page is not covered', async () => {
@@ -93,7 +93,7 @@ describe('Header — 모바일 햄버거', () => {
     pathname.current = '/';
     render(<Header />);
     await user.click(screen.getByRole('button', { name: '메뉴 열기' }));
-    const links = screen.getAllByRole('link', { name: '제작 과정' });
+    const links = screen.getAllByRole('link', { name: '넘버 소개' });
     await user.click(links[links.length - 1]);
     expect(screen.getByRole('button', { name: '메뉴 열기' })).toBeInTheDocument();
   });

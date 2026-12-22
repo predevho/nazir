@@ -1,6 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { HeartIcon } from '@/components/guestbook/HeartIcon';
 import type { NumberSong } from '@/content/numbers';
+import { InviteArt } from './InviteArt';
+import { useSongHearts } from './useSongHearts';
 
 type Playback = { clip: string; time: number; duration: number; playing: boolean; failed: boolean };
 
@@ -25,6 +28,12 @@ const fit = [
   '[--number-w:min(634px,calc((100svh-var(--number-top)-6*var(--number-g)-152px)*1.0773))]',
 ].join(' ');
 
+/** 처음 음량. 0까지 내렸다가 음소거를 풀 때도 이 값으로 돌아온다. */
+const START_VOLUME = 0.3;
+
+const thumb =
+  '[&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-ds-key2 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ds-key2';
+
 /** 75.4 → `01:15` */
 export function formatTime(seconds: number): string {
   const s = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
@@ -34,14 +43,19 @@ export function formatTime(seconds: number): string {
 /**
  * 시안 `넘버 소개`: 좌측 제목 + 한영 곡 목록, 우측 이미지 + 클립 플레이어.
  *
- * 아직 어느 메뉴에도 연결하지 않은 독립 컴포넌트다. 시안의 하트와 다운로드는 범위에서 빠졌다.
+ * 상단 메뉴 `넘버 소개`(/numbers)가 쓴다. 시안의 다운로드 자리에는 음량을 둔다.
+ * 하트는 저장할 곳(heartsUrl)을 받았을 때만 나온다. 개수는 화면에 보이지 않는다.
  *
  * 화면의 시간과 재생 상태는 버튼을 누른 순간이 아니라 audio 이벤트를 따른다.
  * 브라우저가 재생을 막거나 이어폰 버튼으로 멈춰도 화면이 실제 소리와 어긋나지 않는다.
  */
-export function NumberIntro({ songs }: { songs: NumberSong[] }) {
+export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsUrl?: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [sound, setSound] = useState({ level: START_VOLUME, muted: false });
+  // 아이폰은 웹에서 음량을 바꿀 수 없다. 움직여도 소용없는 막대는 감추고 음소거만 남긴다.
+  const [volumeLocked, setVolumeLocked] = useState(false);
+  const hearts = useSongHearts(heartsUrl);
 
   const index = Math.max(0, songs.findIndex((s) => s.id === selectedId));
   const song: NumberSong | undefined = songs[index];
@@ -65,6 +79,36 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clip]);
 
+  // 곡이 바뀌면 audio 가 새로 만들어지므로 고른 음량을 다시 넣는다.
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.volume = sound.level;
+    el.muted = sound.muted;
+    // 기기에 따라 넣은 값이 잠시 뒤에 되돌아가므로 한 박자 늦게 확인한다.
+    const timer = setTimeout(() => setVolumeLocked(Math.abs(el.volume - sound.level) > 0.01));
+    return () => clearTimeout(timer);
+  }, [clip, sound]);
+
+  async function play() {
+    const el = audioRef.current;
+    if (!el) return;
+    try {
+      await el.play();
+    } catch (e) {
+      // 재생이 시작되기 전에 멈추거나 곡을 바꾸면 AbortError 가 난다. 고장이 아니다.
+      // 브라우저가 자동재생을 막아도(NotAllowedError) 버튼을 누르면 되므로 잠그지 않는다.
+      if (audioRef.current === el && (e as Error)?.name === 'NotSupportedError') update({ failed: true });
+    }
+  }
+
+  // 화면에 들어오거나 곡이 바뀌면 바로 재생한다(12/22 확정). 음량을 넣은 뒤라 처음부터 고른 크기로 들린다.
+  // 곡이 바뀔 때만 돌기 때문에 손으로 멈춘 곡이나 끝난 곡을 다시 틀지 않는다.
+  useEffect(() => {
+    void play();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clip]);
+
   if (!song) {
     return <p className="py-16 text-center font-heir text-[16px] text-ds-text/60">등록된 넘버가 없습니다.</p>;
   }
@@ -73,22 +117,27 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
   const seekable = playable && state.duration > 0;
   const progress = seekable ? Math.min(100, (state.time / state.duration) * 100) : 0;
 
-  const step = (delta: number) => setSelectedId(songs[(index + delta + songs.length) % songs.length].id);
+  // 화면에 그려진 곡이 아니라 직전에 고른 곡에서 센다. 다시 그리기 전에 여러 번 눌려도 누른 만큼 움직인다.
+  const step = (delta: number) =>
+    setSelectedId((id) => {
+      const from = Math.max(0, songs.findIndex((s) => s.id === id));
+      return songs[(from + delta + songs.length) % songs.length].id;
+    });
 
-  async function toggle() {
+  /** 이미 고른 곡을 목록에서 다시 누르면 멈춰 있을 때만 이어서 재생한다. */
+  function select(id: string) {
+    if (id !== song?.id) setSelectedId(id);
+    else if (audioRef.current?.paused) void play();
+  }
+
+  function toggle() {
     const el = audioRef.current;
     if (!el) return;
     if (!el.paused) {
       el.pause();
       return;
     }
-    try {
-      await el.play();
-    } catch (e) {
-      // 재생이 시작되기 전에 멈추거나 곡을 바꾸면 AbortError 가 난다. 고장이 아니다.
-      // 자동재생 차단(NotAllowedError)도 다시 누르면 되므로 버튼을 잠그지 않는다.
-      if (audioRef.current === el && (e as Error)?.name === 'NotSupportedError') update({ failed: true });
-    }
+    void play();
   }
 
   function seek(value: number) {
@@ -98,8 +147,35 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
     update({ time: value });
   }
 
+  const volume = sound.muted ? 0 : sound.level;
+  const isHearted = hearts.hearted?.has(song.id) ?? false;
+  // 이미지도 소리도 없는 곡은 초대 카드로 보인다. 자료가 하나라도 생기면 플레이어로 돌아간다.
+  const invite = !song.imageUrl && !song.clipUrl ? song.invite : undefined;
+  const notice = !song.clipUrl && !invite
+    ? '음원이 아직 준비되지 않았습니다.'
+    : state.failed
+      ? '음원을 불러오지 못했습니다.'
+      : hearts.failed
+        ? '하트를 처리하지 못했습니다.'
+        : '';
+
+  const bare =
+    'tap-target flex h-6 w-6 shrink-0 items-center justify-center text-[24px] text-ds-key2 transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35';
   const round =
     'tap-target flex shrink-0 items-center justify-center rounded-full bg-ds-key2 text-ds-key1 transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-35';
+
+  const heart = (
+    <button
+      type="button"
+      aria-label={`${song.titleKo} 하트`}
+      aria-pressed={isHearted}
+      disabled={!hearts.hearted}
+      onClick={() => hearts.toggle(song.id)}
+      className={`${bare} ${invite ? '!h-8 !w-8' : ''}`}
+    >
+      <HeartIcon className="h-full w-full" filled={isHearted} />
+    </button>
+  );
 
   return (
     <section
@@ -119,7 +195,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
                 <button
                   type="button"
                   aria-current={i === index ? 'true' : undefined}
-                  onClick={() => setSelectedId(s.id)}
+                  onClick={() => select(s.id)}
                   className={`min-h-[44px] w-full py-1 text-left font-desc text-[16px] font-extralight leading-[1.6] transition-colors lg:min-h-[clamp(28px,calc((100svh-var(--number-top)-3*var(--number-g)-92px)/12),36px)] lg:py-0 low:!min-h-[clamp(26px,calc((100svh-var(--number-top)-var(--number-g)-148px)/12),36px)] ${
                     i === index ? 'text-ds-key2' : 'text-ds-text/80 hover:text-ds-text'
                   }`}
@@ -142,7 +218,16 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
             끝나는 69.6% 지점까지만 보여준다. 파일은 자르지 않았다.
             아래 조작부 배경의 시작색 #242A2A 는 그 지점의 이미지 배경색이라 이음매가 보이지 않는다.
           */}
-          {song.imageUrl ? (
+          {invite ? (
+            <div className="relative aspect-[1268/1177] w-full bg-gradient-to-b from-[#101215] to-[#242A2A] [container-type:inline-size] lg:w-[var(--number-w)] lg:shrink-0 low:self-start">
+              <InviteArt motif={invite} />
+              {/* 글자 크기는 카드 폭을 따른다. 그림의 음표·안개 아래, 장식 별 위의 빈자리다. */}
+              <p className="absolute inset-x-0 top-[61%] break-keep text-center font-heir text-[7.4cqw] leading-[1.45] tracking-[-0.02em] text-ds-text">
+                이 곡은 <br />
+                <span className="text-ds-key2">공연장</span>에서 만나요!
+              </p>
+            </div>
+          ) : song.imageUrl ? (
             <img
               src={song.imageUrl}
               alt={`${song.titleKo} 이미지`}
@@ -178,7 +263,12 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
               />
             )}
 
-            <div className="mx-auto mt-6 flex max-w-[496px] items-center gap-3 px-6 lg:mt-[var(--number-g)] lg:w-full font-heir text-[15px] leading-none text-ds-key2">
+            {/*
+              초대 카드에서는 재생에 쓰는 것(시간·막대·재생·음량)을 감춘다. 자리는 그대로 남겨
+              카드 높이와 이전·다음의 위치가 다른 곡과 같다. 넘겨 볼 때 버튼이 움직이지 않는다.
+              하트는 비게 된 재생 버튼 자리로 온다.
+            */}
+            <div className={`${invite ? 'invisible' : ''} mx-auto mt-6 flex max-w-[496px] items-center gap-3 px-4 sm:px-6 lg:mt-[var(--number-g)] lg:w-full low:!px-3 font-heir text-[15px] leading-none text-ds-key2`}>
               <span>{formatTime(state.time)}</span>
               <input
                 type="range"
@@ -197,7 +287,7 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
                   e.preventDefault();
                   seek(Math.min(state.duration, Math.max(0, state.time + delta)));
                 }}
-                className="h-[3px] min-w-0 flex-1 cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed disabled:opacity-35 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-ds-key2 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ds-key2"
+                className={`h-[3px] min-w-0 flex-1 cursor-pointer appearance-none rounded-full disabled:cursor-not-allowed disabled:opacity-35 ${thumb}`}
                 style={{
                   background: `linear-gradient(to right, #DAC32D ${progress}%, rgba(218, 195, 45, 0.3) ${progress}%)`,
                 }}
@@ -205,39 +295,83 @@ export function NumberIntro({ songs }: { songs: NumberSong[] }) {
               <span>{formatTime(state.duration)}</span>
             </div>
 
-            <div className="mt-6 flex items-center justify-center gap-10 sm:gap-16 lg:mt-[var(--number-g)] low:!gap-5">
+            <div className="mx-auto mt-6 flex max-w-[496px] items-center justify-between px-4 sm:px-6 lg:mt-[var(--number-g)] lg:w-full low:!px-3">
+              {invite || !heartsUrl ? <span aria-hidden className="w-6 shrink-0" /> : heart}
               <button
                 type="button"
                 aria-label="이전 곡"
                 disabled={songs.length < 2}
                 onClick={() => step(-1)}
-                className={`${round} h-11 w-11`}
+                className={`${round} h-11 w-11 low:h-10 low:w-10`}
               >
                 <Icon d="M6 5h3v14H6zM19 5v14L9 12z" />
               </button>
-              <button
-                type="button"
-                aria-label={state.playing ? '일시정지' : '재생'}
-                disabled={!playable}
-                onClick={toggle}
-                className={`${round} h-[60px] w-[60px] text-[28px] lg:h-14 lg:w-14`}
-              >
-                <Icon d={state.playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5v14l11-7z'} />
-              </button>
+              {invite ? (
+                <span className="flex h-[60px] w-[60px] shrink-0 items-center justify-center lg:h-14 lg:w-14 low:!h-12 low:!w-12">
+                  {heartsUrl && heart}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={state.playing ? '일시정지' : '재생'}
+                  disabled={!playable}
+                  onClick={toggle}
+                  className={`${round} h-[60px] w-[60px] text-[28px] lg:h-14 lg:w-14 low:!h-12 low:!w-12`}
+                >
+                  <Icon d={state.playing ? 'M7 5h3v14H7zM14 5h3v14h-3z' : 'M8 5v14l11-7z'} />
+                </button>
+              )}
               <button
                 type="button"
                 aria-label="다음 곡"
                 disabled={songs.length < 2}
                 onClick={() => step(1)}
-                className={`${round} h-11 w-11`}
+                className={`${round} h-11 w-11 low:h-10 low:w-10`}
               >
                 <Icon d="M15 5h3v14h-3zM5 5v14l10-7z" />
               </button>
+              <button
+                type="button"
+                aria-label="음소거"
+                aria-pressed={sound.muted}
+                onClick={() => setSound((s) => ({ ...s, muted: !s.muted }))}
+                className={`${bare} ${invite ? 'invisible' : ''}`}
+              >
+                <Icon
+                  d={`M3 9v6h4l5 5V4L7 9z${
+                    sound.muted
+                      ? 'M21 9.4 19.6 8 17.5 10.1 15.4 8 14 9.4 16.1 11.5 14 13.6 15.4 15 17.5 12.9 19.6 15 21 13.6 18.9 11.5z'
+                      : 'M14 8v8a4.5 4.5 0 0 0 0-8zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z'
+                  }`}
+                />
+              </button>
             </div>
 
-            <p role="status" className="mt-6 min-h-[1.6em] lg:mt-[calc(var(--number-g)/2)] px-6 text-center font-heir text-[13px] leading-[1.6] text-ds-text/60">
-              {!song.clipUrl ? '음원이 아직 준비되지 않았습니다.' : state.failed ? '음원을 불러오지 못했습니다.' : ''}
-            </p>
+            {/* 음량 막대는 음량 버튼 바로 아래에 둔다. 비어 있던 안내 줄을 같이 써서 높이가 늘지 않는다. */}
+            <div className="mx-auto mt-4 flex max-w-[496px] items-center gap-3 px-4 sm:px-6 lg:mt-[calc(var(--number-g)/2)] lg:w-full low:!px-3">
+              <p role="status" className="min-h-[21px] min-w-0 flex-1 break-keep font-heir text-[13px] leading-[1.6] text-ds-text/60">
+                {notice}
+              </p>
+              {!volumeLocked && !invite && (
+                <input
+                  type="range"
+                  aria-label="음량"
+                  aria-valuetext={`${Math.round(volume * 100)}%`}
+                  min={0}
+                  max={100}
+                  value={Math.round(volume * 100)}
+                  onChange={(e) => {
+                    const level = Number(e.target.value) / 100;
+                    setSound(level > 0 ? { level, muted: false } : { level: START_VOLUME, muted: true });
+                  }}
+                  className={`h-[21px] w-[88px] shrink-0 cursor-pointer appearance-none bg-transparent low:w-[72px] ${thumb}`}
+                  style={{
+                    // 눌리는 높이는 21px, 보이는 선은 3px.
+                    background: `linear-gradient(to right, #DAC32D ${volume * 100}%, rgba(218, 195, 45, 0.3) ${volume * 100}%) center / 100% 3px no-repeat`,
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
       </div>

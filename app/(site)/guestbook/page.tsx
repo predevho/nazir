@@ -15,6 +15,7 @@ import {
 import { pageMeta } from '@/lib/pageMeta';
 import { getContent } from '@/lib/content';
 import { ADMIN_EMAIL_DOMAIN } from '@/lib/adminUsername';
+import { isLocalTest } from '@/lib/preview/localMode';
 
 /** 응원글은 바로 보여야 하므로 캐시하지 않는다. */
 export const dynamic = 'force-dynamic';
@@ -61,7 +62,19 @@ export default async function GuestbookPage({
   let totalPages = 1;
   let unavailable = false;
 
-  if (!supabase) {
+  if (!supabase && isLocalTest()) {
+    // 로컬 테스트 모드. 이 컴퓨터의 파일에 저장한 쪽지를 보여준다.
+    try {
+      const { readLocal } = await import('@/lib/preview/localStore');
+      const local = await readLocal();
+      const open = local.entries.filter((e) => !e.isHeld);
+      ({ page, totalPages } = resolvePage(rawPage, open.length));
+      entries = open.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+      replies = local.replies;
+    } catch {
+      unavailable = true;
+    }
+  } else if (!supabase) {
     unavailable = true;
   } else {
     const { count, error: countError } = await supabase
@@ -76,11 +89,11 @@ export default async function GuestbookPage({
       totalPages = resolved.totalPages;
       const from = (page - 1) * PAGE_SIZE;
 
-      // `is_hearted` 는 0014 가 먼저 적용돼 있어야 한다. 없는 칸을 부르면 조회가 42703 으로 실패해
+      // `is_hearted` 는 0014, `can_self_delete` 는 0015 가 먼저 적용돼 있어야 한다. 없는 칸을 부르면 조회가 42703 으로 실패해
       // 게시판 전체가 "불러올 수 없습니다"가 된다 — 배포 전에 마이그레이션부터.
       const { data, error } = await supabase
         .from('guestbook_entries')
-        .select('id,name,message,is_hearted,created_at')
+        .select('id,name,message,is_hearted,can_self_delete,created_at')
         .order('created_at', { ascending: false })
         .range(from, from + PAGE_SIZE - 1);
 
@@ -91,6 +104,7 @@ export default async function GuestbookPage({
           name: r.name as string,
           message: r.message as string,
           isHearted: r.is_hearted as boolean,
+          canSelfDelete: r.can_self_delete as boolean,
           createdAt: r.created_at as string,
         }));
 

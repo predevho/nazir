@@ -23,9 +23,24 @@ const initial: ModerateState = { ok: false, message: '' };
  * 응원글 검토 화면. 보류된 글이 위로 올라오고, 각 행에서 공개/숨김/삭제를 한다.
  * 삭제는 되돌릴 수 없어 한 번 더 눌러야 실행된다.
  */
-export function GuestbookAdmin({ entries }: { entries: AdminEntry[] }) {
-  const [state, formAction, pending] = useActionState(moderateEntry, initial);
-  const [replyState, replyAction, replyPending] = useActionState(saveReply, initial);
+export function GuestbookAdmin({
+  entries,
+  moderateAction = moderateEntry,
+  replyAction: saveAction = saveReply,
+}: {
+  entries: AdminEntry[];
+  /** 로컬 테스트 관리자만 바꿔 끼운다. 운영 관리자는 기본값을 쓴다. */
+  moderateAction?: typeof moderateEntry;
+  replyAction?: typeof saveReply;
+}) {
+  const [state, formAction, pending] = useActionState(moderateAction, initial);
+  const [replyState, replyAction, replyPending] = useActionState(saveAction, initial);
+  // 두 폼 가운데 방금 끝난 쪽의 결과만 보여준다. 한쪽을 우선하면 하트 뒤에 단 답글의 결과가 가려진다.
+  const [result, setResult] = useState({ state, replyState, latest: initial });
+  if (result.state !== state || result.replyState !== replyState) {
+    setResult({ state, replyState, latest: result.state !== state ? state : replyState });
+  }
+  const { latest } = result;
   const [confirming, setConfirming] = useState<string | null>(null);
   // 답글 칸은 눌러야 열린다. 43개 글마다 입력칸이 펼쳐져 있으면 검토 화면이 안 읽힌다.
   const [composing, setComposing] = useState<string | null>(null);
@@ -43,12 +58,12 @@ export function GuestbookAdmin({ entries }: { entries: AdminEntry[] }) {
           검토 대기 {held.length}건 — 규칙에 걸려 자동으로 숨겨진 글입니다.
         </p>
       )}
-      {(state.message || replyState.message) && (
+      {latest.message && (
         <p
           role="status"
-          className={`text-sm ${(state.message ? state.ok : replyState.ok) ? 'text-ds-key2' : 'text-ds-text/70'}`}
+          className={`text-sm ${latest.ok ? 'text-ds-key2' : 'text-ds-text/70'}`}
         >
-          {state.message || replyState.message}
+          {latest.message}
         </p>
       )}
 

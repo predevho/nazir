@@ -5,6 +5,8 @@ export interface GuestbookEntry {
   createdAt: string;
   /** 제작팀이 켠 하트. 방문자 좋아요가 아니다 — docs/decisions.md C-3. */
   isHearted: boolean;
+  /** 삭제 비밀번호를 정한 글. 정하지 않은 글은 false 이고 운영진만 지운다. */
+  canSelfDelete: boolean;
 }
 
 /**
@@ -21,6 +23,9 @@ export interface GuestbookReply {
 
 export const NAME_MAX = 20;
 export const MESSAGE_MAX = 300;
+/** 삭제 비밀번호 길이. 비워 둘 수 있고, 정할 때만 이 범위를 지킨다. DB 함수(0015)도 같은 값으로 다시 본다. */
+export const PASSWORD_MIN = 4;
+export const PASSWORD_MAX = 20;
 /** 답글도 본문과 같은 길이로 묶는다. 쪽지 아래 붙는 자리라 더 길면 원글을 덮는다. */
 export const REPLY_MAX = 300;
 
@@ -47,7 +52,7 @@ export const MIN_FILL_MS = 3000;
 
 export type SubmitCheck =
   | { ok: true }
-  | { ok: false; reason: 'name' | 'message' | 'honeypot' | 'tooFast' };
+  | { ok: false; reason: 'name' | 'message' | 'password' | 'honeypot' | 'tooFast' };
 
 /**
  * 서버에서 돌리는 1차 검사. 길이 + 봇 대응 2종(허니팟, 제출 시간)이다.
@@ -57,6 +62,7 @@ export type SubmitCheck =
 export function checkSubmission(input: {
   name: unknown;
   message: unknown;
+  password: unknown;
   honeypot: unknown;
   elapsedMs: unknown;
 }): SubmitCheck {
@@ -74,6 +80,11 @@ export function checkSubmission(input: {
 
   const message = typeof input.message === 'string' ? input.message.trim() : '';
   if (message === '' || message.length > MESSAGE_MAX) return { ok: false, reason: 'message' };
+
+  // 비밀번호는 선택이다. 앞뒤 공백도 비밀번호의 일부라 다듬지 않는다.
+  const password = input.password ?? '';
+  if (password === '') return { ok: true };
+  if (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) return { ok: false, reason: 'password' };
 
   return { ok: true };
 }

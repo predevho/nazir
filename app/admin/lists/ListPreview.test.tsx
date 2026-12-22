@@ -75,7 +75,7 @@ describe('ListPreview — 편집 중인 값을 그대로 그린다', () => {
     const { container } = render(
       <ListEditor site={SITE} config={ADMIN_LISTS.prayers} initialRows={[{ id: 'p0', text: '건강' }]} />,
     );
-    const link = preview(container).getByRole('link', { name: /후원과 기도 02/ });
+    const link = preview(container).getByRole('link', { name: /후원과 기도 04/ });
     expect(link).toHaveAttribute('href', '/join/prayer');
   });
 

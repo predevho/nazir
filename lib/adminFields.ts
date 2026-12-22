@@ -35,8 +35,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     title: '무대에 오르기까지',
     where: [
-      { path: '/process/schedule', label: '제작 과정 01' },
-      { path: '/process/budget', label: '02' },
+      { path: '/join/schedule', label: '후원과 기도 02' },
+      { path: '/join/budget', label: '03' },
       { path: '/people', label: '함께 세우는 사람들' },
     ],
     fields: [
@@ -50,18 +50,18 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     title: '함께하기',
     where: [
       { path: '/join/support', label: '후원과 기도 01' },
-      { path: '/join/prayer', label: '02' },
+      { path: '/join/prayer', label: '04' },
     ],
     fields: [
       { key: 'joinVerse', label: '성구', multiline: true },
       { key: 'joinVerseRef', label: '성구 출처 (예: 전도서 4:12)' },
-      { key: 'joinIntro', label: '01 후원으로 함께하기 — 왼쪽 본문', multiline: true },
+      { key: 'joinIntro', label: '01 후원과 함께하기 — 왼쪽 본문', multiline: true },
       { key: 'supportIntro', label: '후원 안내 문구', multiline: true },
       { key: 'supportFormUrl', label: '후원 신청서 링크 (URL)' },
       { key: 'accountBank', label: '은행명' },
       { key: 'accountNumber', label: '계좌번호' },
       { key: 'accountHolder', label: '예금주 표기 (예: 예금주 정은수)' },
-      { key: 'prayerIntro', label: '02 기도로 동참하기 — 왼쪽 본문', multiline: true },
+      { key: 'prayerIntro', label: '02 기도로 함께하기 — 왼쪽 본문', multiline: true },
       { key: 'prayerNote', label: '기도 제목 카드 안내 문구', multiline: true },
     ],
   },

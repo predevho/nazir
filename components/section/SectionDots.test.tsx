@@ -55,11 +55,11 @@ describe('SectionDots', () => {
     render(
       <SectionDots items={JOIN_SECTIONS} activeSlug="support" basePath="/join" label="후원과 기도" />,
     );
-    expect(screen.getByRole('link', { name: '01 후원으로 함께하기' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '01 후원과 함께하기' })).toHaveAttribute(
       'href',
       '/join/support',
     );
-    expect(screen.getByRole('link', { name: '02 기도로 동참하기' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: '04 기도로 함께하기' })).toHaveAttribute(
       'href',
       '/join/prayer',
     );
