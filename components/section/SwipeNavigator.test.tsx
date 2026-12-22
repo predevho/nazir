@@ -5,7 +5,6 @@ import { SwipeNavigator } from './SwipeNavigator';
 const push = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
-  usePathname: () => '/about/praysound',
 }));
 
 const neighbors = {
@@ -142,13 +141,28 @@ describe('SwipeNavigator — 옆으로 밀기 안내', () => {
     expect(shown()).toBe(true);
   });
 
+  it('주소의 tab 으로 나뉜 화면도 한 묶음이다. 개인 페이지에 다녀와도 되풀이하지 않는다', () => {
+    const tabs = { prev: { href: '/people?tab=a', label: 'a' }, next: { href: '/people?tab=c', label: 'c' } };
+    at('/people?tab=b');
+    view(tabs);
+    expect(shown()).toBe(true);
+    at('/people/g0m0');
+    cleanup();
+    view(tabs);
+    expect(shown()).toBe(false);
+    at('/numbers');
+    cleanup();
+    view(tabs);
+    expect(shown()).toBe(true);
+  });
+
   it('방향에 맞게 안내한다. 마지막 장에서는 이전 장을 알려준다', () => {
     view();
-    expect(screen.getByText('왼쪽으로 밀면 다음 장')).toBeInTheDocument();
+    expect(screen.getByText('왼쪽으로 밀면 다음 화면')).toBeInTheDocument();
     cleanup();
     view({ prev: neighbors.prev } as typeof neighbors);
     expect(shown()).toBe(true);
-    expect(screen.getByText('오른쪽으로 밀면 이전 장')).toBeInTheDocument();
+    expect(screen.getByText('오른쪽으로 밀면 이전 화면')).toBeInTheDocument();
   });
 
   it('옆으로 밀면 사라진다. 확대한 편지를 훑어도 같고, 위아래로 훑을 때는 남는다', () => {

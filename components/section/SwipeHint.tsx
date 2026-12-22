@@ -51,7 +51,7 @@ export function SwipeHint({
         <span className="min-w-0 break-keep">
           <span className="block text-[17px] leading-[1.5]">옆으로 밀어서 넘겨 보세요</span>
           <span className="mt-1 block text-[14px] leading-[1.5] text-ds-text/70">
-            {back ? '오른쪽으로 밀면 이전 장' : '왼쪽으로 밀면 다음 장'}
+            {back ? '오른쪽으로 밀면 이전 화면' : '왼쪽으로 밀면 다음 화면'}
           </span>
         </span>
       </button>

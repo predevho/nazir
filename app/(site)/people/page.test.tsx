@@ -1,6 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import PeoplePage, { metadata } from './page';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const render_ = async (tab?: string) =>
   render(await PeoplePage({ searchParams: Promise.resolve(tab ? { tab } : {}) }));

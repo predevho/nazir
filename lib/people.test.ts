@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { groupMembersByTeam, findPersonById, resolvePeopleTab, memberRoleLabel } from './people';
+import { groupMembersByTeam, findPersonById, resolvePeopleTab, memberRoleLabel, getPeopleNeighbors } from './people';
 import type { AllContent, PeopleGroup, PeopleMember } from '../content/types';
 
 function m(id: string, team: string, name = id): PeopleMember {
@@ -67,5 +67,23 @@ describe('memberRoleLabel', () => {
   });
   it('둘 다 비면 빈 문자열 (배우)', () => {
     expect(memberRoleLabel(m('x', ''))).toBe('');
+  });
+});
+
+describe('getPeopleNeighbors', () => {
+  const groups: PeopleGroup[] = ['헤더진', '팀장진', '스탭진', '배우'].map((label, i) => ({
+    id: `g${i}`, label, sortOrder: i, members: [],
+  }));
+  const around = (label: string) => {
+    const { prev, next } = getPeopleNeighbors(groups, label);
+    return [prev?.label, next?.label];
+  };
+
+  it('탭 순서대로 앞뒤를 잇고 양 끝은 비운다', () => {
+    expect(around('헤더진')).toEqual([undefined, '팀장진']);
+    expect(around('팀장진')).toEqual(['헤더진', '스탭진']);
+    expect(around('스탭진')).toEqual(['팀장진', '배우']);
+    expect(around('배우')).toEqual(['스탭진', undefined]);
+    expect(getPeopleNeighbors(groups, '스탭진').next?.href).toBe(`/people?tab=${encodeURIComponent('배우')}`);
   });
 });

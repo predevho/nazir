@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { readSwipe, type Neighbors } from '@/lib/sectionNav';
 import { SwipeHint } from './SwipeHint';
 
@@ -24,7 +24,7 @@ import { SwipeHint } from './SwipeHint';
 let cameFrom: 'prev' | 'next' | null = null;
 
 /**
- * 안내를 이미 보여준 묶음(`/about`, `/join`). 묶음에 들어올 때마다 한 번 띄우고,
+ * 안내를 이미 보여준 묶음(`/about`, `/join`, `/people`). 묶음에 들어올 때마다 한 번 띄우고,
  * 그 안에서 장을 넘기는 동안에는 되풀이하지 않는다. 묶음을 벗어나면 비운다.
  */
 let guided: string | null = null;
@@ -33,6 +33,7 @@ const HINT_MS = 6000;
 const DRAG_START_PX = 8;
 const ENTER_MS = 260;
 const SETTLE_MS = 200;
+const LEAVE_MAX_MS = 4000;
 const EASE = 'cubic-bezier(.22,.61,.36,1)';
 
 function prefersReducedMotion(): boolean {
@@ -47,16 +48,21 @@ export function SwipeNavigator({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  // 함께하는 사람들은 주소의 ?tab= 만 바뀌어 pathname 으로는 장이 바뀐 것을 알 수 없다.
+  const place = `${neighbors.prev?.href}|${neighbors.next?.href}`;
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const axis = useRef<'undecided' | 'x' | 'y'>('undecided');
   /** 확대한 편지처럼 훑어보는 영역에서 시작한 손짓. 페이지는 두고 안내만 치운다. */
   const inner = useRef(false);
+  /** 밀려 나간 본문. 새 장이 늦게 와도 옛 장이 되돌아와 보이지 않게 붙들어 둔다. */
+  const leaving = useRef<Animation | undefined>(undefined);
   const [hint, setHint] = useState(false);
 
   /** 들어올 때 반대쪽에서 밀려 들어온다. */
   useEffect(() => {
+    leaving.current?.cancel();
+    leaving.current = undefined;
     const node = box.current;
     const from = cameFrom;
     cameFrom = null;
@@ -68,9 +74,10 @@ export function SwipeNavigator({
       ],
       { duration: ENTER_MS, easing: EASE },
     );
-  }, [pathname]);
+  }, [place]);
 
-  const section = (neighbors.next ?? neighbors.prev)?.href.replace(/\/[^/]+$/, '');
+  // `/about/work` → `/about`, `/people?tab=배우` → `/people`
+  const section = (neighbors.next ?? neighbors.prev)?.href.replace(/(\?.*|\/[^/?]+)$/, '');
 
   /** 손가락 기기에서 묶음에 들어올 때마다 안내를 띄운다. */
   useEffect(() => {
@@ -82,7 +89,7 @@ export function SwipeNavigator({
     }
     return () => {
       // 정리되는 시점의 주소는 이미 옮겨 간 곳이다.
-      if (!window.location.pathname.startsWith(`${section}/`)) guided = null;
+      if (!`${window.location.pathname}/`.startsWith(`${section}/`)) guided = null;
     };
   }, [section]);
 
@@ -150,13 +157,16 @@ export function SwipeNavigator({
     shift(0);
     if (node && !prefersReducedMotion()) {
       const out = dir === 'next' ? -node.offsetWidth : node.offsetWidth;
-      node.animate?.(
+      const leave = node.animate?.(
         [
           { transform: `translateX(${dx}px)`, opacity: 1 },
           { transform: `translateX(${out}px)`, opacity: 0.5 },
         ],
-        { duration: SETTLE_MS, easing: 'ease-out' },
+        { duration: SETTLE_MS, easing: 'ease-out', fill: 'forwards' },
       );
+      leaving.current = leave;
+      // 이동이 실패해도 빈 화면으로 남지 않는다.
+      setTimeout(() => leave?.cancel(), LEAVE_MAX_MS);
     }
     router.push(target.href);
   }
