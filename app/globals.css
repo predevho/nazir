@@ -36,7 +36,10 @@
 /* 페이지 제목 아래 소개 문단용 고딕 (클라이언트 확정 2026-09-11: "제목 아래 부분은 AppleSDGothicNeo").
    시안 지정은 Apple SD Gothic Neo UltraLight. 애플 내장 폰트라 웹에 심을 수 없으므로
    애플 기기는 local() 로 그 폰트를 그대로 쓰고(다운로드 0), 그 외 기기만 거의 같은 모양의
-   Pretendard ExtraLight(SIL OFL)를 받는다. 이 패밀리는 소개 문단(font-desc)에만 쓴다. */
+   Pretendard ExtraLight(SIL OFL)를 받는다. 이 패밀리는 소개 문단(font-desc)에만 쓴다.
+
+   Pretendard 는 자주 쓰는 글자(-ko, 175KB)와 나머지(-ext, 568KB)로 나눠 두었다. 뒤에 선언한 -ko 를
+   먼저 쓰고, 거기 없는 드문 글자가 화면에 나올 때만 -ext 를 받는다. 순서를 바꾸면 안 된다. */
 @font-face {
   font-family: 'Nazir Sans';
   font-style: normal;
@@ -44,7 +47,17 @@
   font-display: swap;
   src: local('AppleSDGothicNeo-UltraLight'),
        local('Apple SD Gothic Neo UltraLight'),
-       url('/fonts/Pretendard-ExtraLight.woff2') format('woff2');
+       url('/fonts/Pretendard-ExtraLight-ext.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nazir Sans';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: local('AppleSDGothicNeo-UltraLight'),
+       local('Apple SD Gothic Neo UltraLight'),
+       url('/fonts/Pretendard-ExtraLight-ko.woff2') format('woff2');
+  unicode-range: U+20-FF, U+2010-203F, U+20A9, U+20AC, U+2122, U+2190-2193, U+25CB, U+25CF, U+3000-302F, U+AC00-D7A3;
 }
 
 /* 작품 소개의 시놉시스 본문 전용 Regular. 'Nazir Sans' 에 400 을 얹으면 그 패밀리를 굵게 쓰는
@@ -54,7 +67,15 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/Pretendard-Regular.woff2') format('woff2');
+  src: url('/fonts/Pretendard-Regular-ext.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nazir Read';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Pretendard-Regular-ko.woff2') format('woff2');
+  unicode-range: U+20-FF, U+2010-203F, U+20A9, U+20AC, U+2122, U+2190-2193, U+25CB, U+25CF, U+3000-302F, U+AC00-D7A3;
 }
 
 /* 비밀번호 칸의 가림 문자를 * 로 보이게 한다. 브라우저는 type="password" 의 글자를 • 또는 ● 로 바꿔

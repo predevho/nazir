@@ -7,8 +7,9 @@
 | `HeirOfLight-Regular.otf` | 814KB | 로드 확인 |
 | `HeirOfLight-Bold.otf` | 828KB | 로드 확인 |
 | `GriunGossi-Regular.woff2` | 2.68MB | 로드 확인 |
-| `Pretendard-ExtraLight.woff2` | 717KB | 소개 문단용 대체 폰트(애플 기기는 내장 Apple SD Gothic Neo 사용) |
-| `Pretendard-Regular.woff2` | 748KB | 작품 소개의 시놉시스 본문 전용(그 화면에서만 내려받음) |
+| `Pretendard-ExtraLight-ko.woff2` | 175KB | 소개 문단용 대체 폰트(애플 기기는 내장 Apple SD Gothic Neo 사용) |
+| `Pretendard-Regular-ko.woff2` | 178KB | 작품 소개의 시놉시스 본문 전용(그 화면에서만 내려받음) |
+| `Pretendard-*-ext.woff2` | 568·593KB | 위 두 파일에 없는 드문 글자. 화면에 나올 때만 내려받음 |
 
 합계 5.8MB. 아래는 재설치·교체가 필요할 때의 안내입니다.
 
@@ -129,5 +130,6 @@ npm run dev
 - 파일: `packages/pretendard/dist/web/static/woff2/Pretendard-ExtraLight.woff2`
 - 용도: 페이지 제목 아래 소개 문단(`font-desc`). 시안 지정은 Apple SD Gothic Neo UltraLight 이고,
   애플 기기는 `local()` 로 내장 폰트를 쓴다. 이 파일은 윈도우·안드로이드용이다.
-- 같은 폴더의 `Pretendard-Regular.woff2` 는 작품 소개의 시놉시스 본문(`font-read`)에만 쓴다.
-- OFL 이라 자체 호스팅·서브셋 모두 허용. 지금은 서브셋 없이 정적 파일 하나만 둔다.
+- 같은 묶음의 `Pretendard-Regular` 는 작품 소개의 시놉시스 본문(`font-read`)에만 쓴다.
+- OFL 이라 자체 호스팅·서브셋 모두 허용. 2026-12-22 에 원본을 fonttools 로 둘로 나눴다.
+  `-ko` 는 KS X 1001 한글 2350자와 라틴·문장부호, `-ext` 는 나머지 전부다. 둘을 합치면 원본과 글자가 같다.
