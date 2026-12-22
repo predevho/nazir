@@ -16,7 +16,7 @@ import { SwipeHint } from './SwipeHint';
  * 기능은 없으므로 마우스·키보드 사용자에게 잃는 것이 없다.
  *
  * 세로 스크롤을 가로채지 않으려고, 첫 몇 px 으로 가로·세로 중 어느 쪽 제스처인지
- * 먼저 정하고 가로일 때만 따라간다. 편지 캐러셀처럼 자체 스와이프가 있는 영역은
+ * 먼저 정하고 가로일 때만 따라간다. 확대한 편지처럼 손가락으로 훑어보는 영역은
  * `data-swipe-ignore` 로 빠진다.
  */
 
@@ -51,7 +51,7 @@ export function SwipeNavigator({
   const box = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const axis = useRef<'undecided' | 'x' | 'y'>('undecided');
-  /** 편지처럼 스스로 넘기는 영역에서 시작한 손짓. 페이지는 두고 안내만 치운다. */
+  /** 확대한 편지처럼 훑어보는 영역에서 시작한 손짓. 페이지는 두고 안내만 치운다. */
   const inner = useRef(false);
   const [hint, setHint] = useState(false);
 
@@ -162,7 +162,13 @@ export function SwipeNavigator({
   }
 
   return (
-    <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+    // 가로로 미는 손짓은 브라우저에 넘기지 않는다. 넘기면 오른쪽으로 밀 때 브라우저의 뒤로 가기가 먼저 걸린다.
+    <div
+      className="touch-pan-y touch-pinch-zoom"
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+    >
       <div ref={box}>{children}</div>
       {/* 밀리는 본문 밖에 둔다. 안에 두면 본문이 움직일 때 화면 고정이 풀려 함께 밀린다. */}
       <SwipeHint visible={hint} back={!neighbors.next} onDismiss={() => setHint(false)} />

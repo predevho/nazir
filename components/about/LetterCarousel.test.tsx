@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LetterCarousel } from './LetterCarousel';
 import type { AboutLetter } from '@/content/types';
@@ -56,6 +56,37 @@ describe('LetterCarousel', () => {
     await user.click(screen.getByRole('button', { name: '다음 장' }));
     await user.click(screen.getByRole('button', { name: '다음 장' }));
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
+  });
+
+  it('줄인 그림을 받고, 지금 장을 다 받은 뒤에 다음 한 장만 미리 받는다', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LetterCarousel letters={[letter(1), letter(2), letter(3)]} label="편지" />);
+    const imgs = () => [...container.querySelectorAll('figure img')] as HTMLImageElement[];
+    expect(imgs()).toHaveLength(1);
+    expect(imgs()[0].srcset).toContain('/_next/image?url=%2Fimages%2Fletter-1.webp');
+    fireEvent.load(imgs()[0]);
+    await waitFor(() => expect(imgs().map((i) => i.hidden)).toEqual([false, true]));
+    expect(imgs()[1].srcset).toContain('letter-2.webp');
+    // 미리 받은 요소를 그대로 보여준다. 새로 만들면 다시 기다린다.
+    const next = imgs()[1];
+    await user.click(screen.getByRole('button', { name: '다음 장' }));
+    expect(imgs()[1]).toBe(next);
+    expect(imgs().map((i) => i.hidden)).toEqual([true, false]);
+    expect(screen.getByRole('img', { name: '편지 2장' })).toBe(next);
+  });
+
+  it('그림 위에서 밀어도 장은 그대로고, 페이지 넘김을 막지 않는다', () => {
+    const { container } = render(<LetterCarousel letters={[letter(1), letter(2)]} label="편지" />);
+    const img = screen.getByRole('img');
+    fireEvent.touchStart(img, { touches: [{ clientX: 300, clientY: 400 }] });
+    fireEvent.touchEnd(img, { changedTouches: [{ clientX: 100, clientY: 400 }] });
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    expect(container.querySelector('figure')!.closest('[data-swipe-ignore]')).toBeNull();
+  });
+
+  it('사이트 밖 그림은 원본 주소 그대로 쓴다', () => {
+    render(<LetterCarousel letters={[letter(1, { imageUrl: 'https://example.com/a.webp' })]} label="편지" />);
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://example.com/a.webp');
   });
 
   it('좌우 버튼은 이미지 위가 아니라 아래 장수 줄에 있다', () => {

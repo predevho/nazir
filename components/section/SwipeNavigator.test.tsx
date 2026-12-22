@@ -93,7 +93,7 @@ describe('SwipeNavigator — 손가락을 따라가는 이동', () => {
     expect(box.style.transform).toBe('');
   });
 
-  it('편지처럼 자체 스와이프가 있는 영역에서 시작한 제스처는 무시한다', () => {
+  it('확대한 편지처럼 훑어보는 영역에서 시작한 제스처는 무시한다', () => {
     const box = view();
     const letter = screen.getByText('편지');
     fireEvent.touchStart(letter, touch(300, 400));
@@ -151,7 +151,7 @@ describe('SwipeNavigator — 옆으로 밀기 안내', () => {
     expect(screen.getByText('오른쪽으로 밀면 이전 장')).toBeInTheDocument();
   });
 
-  it('옆으로 밀면 사라진다. 편지를 넘겨도 같고, 위아래로 훑을 때는 남는다', () => {
+  it('옆으로 밀면 사라진다. 확대한 편지를 훑어도 같고, 위아래로 훑을 때는 남는다', () => {
     const box = view();
     drag(box, [300, 400], [295, 200]);
     expect(shown()).toBe(true);
