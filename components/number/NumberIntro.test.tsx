@@ -47,6 +47,74 @@ const tick = (time: number) => {
 };
 
 describe('NumberIntro', () => {
+  describe('목록 선택 시 모바일 플레이어 위치', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    function setup(top: number, width = 390, height = 844, reduce = false) {
+      const scroll = vi.fn();
+      vi.stubGlobal('innerWidth', width);
+      vi.stubGlobal('innerHeight', height);
+      vi.stubGlobal('scrollBy', scroll);
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: reduce && query === '(prefers-reduced-motion: reduce)',
+      }));
+      render(<><header /><NumberIntro songs={songs} /></>);
+      const player = screen.getByRole('group', { name: '넘버 플레이어' });
+      const row = screen.getByRole('button', { name: '이전 곡' }).parentElement!;
+      vi.spyOn(screen.getByRole('banner'), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 56));
+      vi.spyOn(player, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top - 460, width, 600));
+      vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, width, 60));
+      const buttons = within(screen.getByRole('list')).getAllByRole('button');
+      return { scroll, buttons };
+    }
+
+    it('헤더에 1px 가려져도 같은 곡을 다시 누르면 이동하고 초점을 유지한다', () => {
+      const { scroll, buttons } = setup(55);
+      buttons[0].focus();
+      fireEvent.click(buttons[0]);
+      expect(scroll).toHaveBeenCalledWith({ top: -461, behavior: 'smooth' });
+      expect(buttons[0]).toHaveFocus();
+    });
+
+    it.each([56, 784])('버튼 줄 전체가 보이면 이동하지 않는다 (y=%i)', (top) => {
+      const { scroll, buttons } = setup(top);
+      fireEvent.click(buttons[1]);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('낮은 화면에서는 조작부를 우선하고 동작 줄이기 설정을 따른다', () => {
+      const { scroll, buttons } = setup(-100, 844, 390, true);
+      fireEvent.click(buttons[1]);
+      expect(scroll).toHaveBeenCalledWith({ top: -414, behavior: 'instant' });
+    });
+
+    it.each([1024, 1366])('데스크톱 %i에서는 목록을 눌러도 이동하지 않는다', (width) => {
+      const { scroll, buttons } = setup(-100, width);
+      fireEvent.click(buttons[1]);
+      expect(scroll).not.toHaveBeenCalled();
+    });
+
+    it('첫 진입과 플레이어 버튼 조작으로는 이동하지 않는다', async () => {
+      const { scroll } = setup(-100);
+      for (const name of ['일시정지', '재생', '다음 곡', '이전 곡']) {
+        await userEvent.click(screen.getByRole('button', { name }));
+      }
+      expect(scroll).not.toHaveBeenCalled();
+    });
+  });
+
+  it('제목과 소개 문구 다음에 플레이어, 곡 목록 순으로 DOM에 배치한다', () => {
+    render(<NumberIntro songs={songs} />);
+    const heading = screen.getByRole('heading', { name: '넘버 소개' });
+    const intro = screen.getByText(/넘버를 소개합니다/);
+    const player = screen.getByRole('group', { name: '넘버 플레이어' });
+    const list = screen.getByRole('list', { name: '넘버 목록' });
+    const order = [heading, intro, player, list];
+    for (const [i, element] of order.slice(1).entries()) {
+      expect(order[i].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it('곡 목록을 한글과 영어로 보여주고 첫 곡을 고른 채 시작한다', () => {
     render(<NumberIntro songs={songs} />);
     const items = within(screen.getByRole('list', { name: '넘버 목록' })).getAllByRole('button');

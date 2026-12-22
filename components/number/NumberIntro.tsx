@@ -52,6 +52,8 @@ export function formatTime(seconds: number): string {
 export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsUrl?: string }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const [sound, setSound] = useState({ level: START_VOLUME, muted: false });
   // 아이폰은 웹에서 음량을 바꿀 수 없다. 움직여도 소용없는 막대는 감추고 음소거만 남긴다.
   const [volumeLocked, setVolumeLocked] = useState(false);
@@ -128,6 +130,20 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
   function select(id: string) {
     if (id !== song?.id) setSelectedId(id);
     else if (audioRef.current?.paused) void play();
+
+    // 목록에서 누른 순간의 위치만 본다. 버튼 조작과 첫 재생에는 스크롤하지 않는다.
+    if (window.innerWidth >= 1024 || !playerRef.current || !controlsRef.current) return;
+    const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    const controls = controlsRef.current.getBoundingClientRect();
+    if (controls.top >= headerBottom && controls.bottom <= window.innerHeight) return;
+
+    const playerTop = playerRef.current.getBoundingClientRect().top;
+    // 낮은 가로 화면에서는 카드 상단보다 버튼 아래 16px 여백을 우선한다.
+    const offset = Math.max(playerTop - headerBottom, controls.bottom + 16 - window.innerHeight);
+    window.scrollBy({
+      top: offset,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   }
 
   function toggle() {
@@ -181,7 +197,7 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
     <section
       className={`mx-auto max-w-content px-6 py-[clamp(48px,7vw,88px)] lg:py-[var(--number-g)] xl:px-8 ${fit} low:[--number-w:min(634px,calc((100svh-var(--number-top)-2*var(--number-g))*1.0773),calc(100vw-640px))]`}
     >
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(300px,1fr)_auto] lg:gap-x-8">
+      <div className="grid grid-cols-1 gap-y-6 lg:grid-cols-[minmax(300px,1fr)_auto] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-0">
         <div>
           <h1 className="font-heir text-[clamp(30px,4vw,45px)] leading-[1.4] lg:text-[clamp(30px,5svh,45px)] lg:leading-[1.3] tracking-[-0.025em] text-ds-text">
             넘버 소개
@@ -189,28 +205,13 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
           <p className="mt-3 font-desc text-[15px] font-extralight leading-[2] text-ds-text/80 lg:mt-1 lg:leading-[1.7]">
             창작 뮤지컬 &lt;나지르&gt;의 넘버를 소개합니다
           </p>
-          <ol aria-label="넘버 목록" className="m-0 mt-10 list-none p-0 lg:mt-[var(--number-g)] low:!mt-2">
-            {songs.map((s, i) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={i === index ? 'true' : undefined}
-                  onClick={() => select(s.id)}
-                  className={`min-h-[44px] w-full py-1 text-left font-desc text-[16px] font-extralight leading-[1.6] transition-colors lg:min-h-[clamp(28px,calc((100svh-var(--number-top)-3*var(--number-g)-92px)/12),36px)] lg:py-0 low:!min-h-[clamp(26px,calc((100svh-var(--number-top)-var(--number-g)-148px)/12),36px)] ${
-                    i === index ? 'text-ds-key2' : 'text-ds-text/80 hover:text-ds-text'
-                  }`}
-                >
-                  {i + 1}. {s.titleKo} – <span lang="en">{s.titleEn}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
         </div>
 
         <div
+          ref={playerRef}
           role="group"
           aria-label="넘버 플레이어"
-          className="mx-auto w-full max-w-[634px] overflow-hidden rounded-lg lg:w-[var(--number-w)] low:flex low:!w-auto low:max-w-none low:self-start"
+          className="mx-auto w-full max-w-[634px] overflow-hidden rounded-lg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[var(--number-w)] low:flex low:!w-auto low:max-w-none low:self-start"
         >
           {/*
             받은 이미지(3:4)는 아래 30%에 제목·시간·하트·다운로드까지 플레이어 그림이 그려져 있다.
@@ -295,7 +296,10 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
               <span>{formatTime(state.duration)}</span>
             </div>
 
-            <div className="mx-auto mt-6 flex max-w-[496px] items-center justify-between px-4 sm:px-6 lg:mt-[var(--number-g)] lg:w-full low:!px-3">
+            <div
+              ref={controlsRef}
+              className="mx-auto mt-6 flex max-w-[496px] items-center justify-between px-4 sm:px-6 lg:mt-[var(--number-g)] lg:w-full low:!px-3"
+            >
               {invite || !heartsUrl ? <span aria-hidden className="w-6 shrink-0" /> : heart}
               <button
                 type="button"
@@ -374,6 +378,23 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
             </div>
           </div>
         </div>
+
+        <ol aria-label="넘버 목록" className="m-0 list-none p-0 lg:col-start-1 lg:row-start-2 lg:mt-[var(--number-g)] lg:self-start low:!mt-2">
+          {songs.map((s, i) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                aria-current={i === index ? 'true' : undefined}
+                onClick={() => select(s.id)}
+                className={`min-h-[44px] w-full py-1 text-left font-desc text-[16px] font-extralight leading-[1.6] transition-colors lg:min-h-[clamp(28px,calc((100svh-var(--number-top)-3*var(--number-g)-92px)/12),36px)] lg:py-0 low:!min-h-[clamp(26px,calc((100svh-var(--number-top)-var(--number-g)-148px)/12),36px)] ${
+                  i === index ? 'text-ds-key2' : 'text-ds-text/80 hover:text-ds-text'
+                }`}
+              >
+                {i + 1}. {s.titleKo} – <span lang="en">{s.titleEn}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
