@@ -1,8 +1,9 @@
 /**
  * 넘버 소개의 곡 목록. 제목은 시안 `넘버 소개`에서 그대로 옮겼다.
  *
- * 5·6번 이미지와 클립 전부는 아직 받지 못해 비워 두었다. 받으면 경로만 채우면 된다.
- * 클립에는 원곡 전체가 아니라 전달받은 짧은 음원만 넣는다.
+ * 5·6번은 이미지와 클립을 아직 받지 못해 비워 두었다. 받으면 INVITES 에서 그 번호를 뺀다.
+ * 클립은 저장소에 넣지 않고 Supabase Storage 의 공개 버킷 `numbers` 에 01.mp3 처럼 올린다.
+ * 주소를 알면 누구나 받을 수 있으므로 원곡 전체가 아니라 짧게 자른 음원만 올린다.
  */
 /** 초대 그림의 종류. light 는 빛과 음표, moon 은 초승달과 별. */
 export type InviteMotif = 'light' | 'moon';
@@ -43,11 +44,18 @@ const TITLES: [ko: string, en: string][] = [
 /** 이미지를 받지 못한 곡 번호와 그 자리에 둘 초대 그림. */
 const INVITES: Record<number, InviteMotif> = { 5: 'light', 6: 'moon' };
 
+/** 곡 번호의 공개 클립 주소. Supabase 설정이 없는 로컬에서는 null. */
+function clipUrl(n: number): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base || INVITES[n]) return null;
+  return `${base}/storage/v1/object/public/numbers/${String(n).padStart(2, '0')}.mp3`;
+}
+
 export const NUMBER_SONGS: NumberSong[] = TITLES.map(([titleKo, titleEn], i) => ({
   id: `number-${i + 1}`,
   titleKo,
   titleEn,
   imageUrl: INVITES[i + 1] ? null : `/images/number-${i + 1}.webp`,
-  clipUrl: null,
+  clipUrl: clipUrl(i + 1),
   ...(INVITES[i + 1] && { invite: INVITES[i + 1] }),
 }));
