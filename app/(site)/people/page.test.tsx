@@ -8,6 +8,15 @@ const render_ = async (tab?: string) =>
   render(await PeoplePage({ searchParams: Promise.resolve(tab ? { tab } : {}) }));
 
 describe('PeoplePage', () => {
+  it('카드만 밀리고 제목, 소개, 분류 탭은 제자리에 남는다', async () => {
+    const { container } = await render_();
+    const swipe = screen.getByRole('link', { name: /정은수/ }).closest('.touch-pan-y');
+    expect(swipe).toBeInTheDocument();
+    expect(swipe).not.toContainElement(screen.getByRole('heading'));
+    expect(swipe).not.toContainElement(container.querySelector('.font-desc'));
+    expect(swipe).not.toContainElement(screen.getByRole('navigation'));
+  });
+
   it('renders the title and the four tabs in order', async () => {
     await render_();
     expect(screen.getByRole('heading', { name: '함께하는 사람들' })).toBeInTheDocument();
