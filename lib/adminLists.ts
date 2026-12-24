@@ -1,9 +1,13 @@
+import type { PhotoKind } from './image/upload';
+
 export type ListColumn = {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'select' | 'image';
+  type: 'text' | 'textarea' | 'select' | 'image' | 'clip';
   options?: { value: string; label: string }[];
   markdown?: boolean;
+  /** image 전용: 저장 폴더(기본 characters)와 긴 변의 최대 길이. */
+  photo?: { kind: PhotoKind; maxPx: number };
 };
 
 /** 이 목록이 실제로 나오는 공개 화면. 미리보기 제목과 `↗` 링크에 쓴다. */
@@ -15,6 +19,8 @@ export type ListConfig = {
   title: string;
   columns: ListColumn[];
   where: ListWhere;
+  /** 행 수가 정해진 목록. 추가·삭제를 막고 고치기와 순서 변경만 받는다. */
+  fixed?: boolean;
 };
 
 export const ADMIN_LISTS: Record<string, ListConfig> = {
@@ -90,6 +96,25 @@ export const ADMIN_LISTS: Record<string, ListConfig> = {
       },
       { key: 'image_url', label: '이미지', type: 'image' },
       { key: 'caption', label: '설명 (화면에는 안 보이고, 이미지가 안 뜰 때·낭독기에서 읽힘)', type: 'text' },
+    ],
+  },  numbers: {
+    key: 'numbers',
+    where: { path: '/numbers', label: '넘버 소개' },
+    table: 'number_songs',
+    title: '넘버 소개 (제목 · 이미지 · 음원)',
+    // 하트 집계가 곡 id 에 묶여 있다(0016).
+    fixed: true,
+    columns: [
+      { key: 'title_ko', label: '한글 제목', type: 'text' },
+      { key: 'title_en', label: '영문 제목', type: 'text' },
+      {
+        key: 'image_url',
+        label: '이미지 (세로 3:4 · 화면에는 위쪽 70%만 보입니다)',
+        type: 'image',
+        // 원본 1268×1691. 손글씨가 흐려지지 않게 사진보다 크게 남긴다.
+        photo: { kind: 'numbers', maxPx: 1700 },
+      },
+      { key: 'clip_path', label: '하이라이트 음원', type: 'clip' },
     ],
   },
 };

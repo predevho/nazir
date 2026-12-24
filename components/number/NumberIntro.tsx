@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { HeartIcon } from '@/components/guestbook/HeartIcon';
 import type { NumberSong } from '@/content/numbers';
-import { InviteArt } from './InviteArt';
+import { NumberArt, inviteOf } from './NumberArt';
 import { useSongHearts } from './useSongHearts';
 
 type Playback = { clip: string; time: number; duration: number; playing: boolean; failed: boolean };
@@ -165,8 +165,7 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
 
   const volume = sound.muted ? 0 : sound.level;
   const isHearted = hearts.hearted?.has(song.id) ?? false;
-  // 이미지도 소리도 없는 곡은 초대 카드로 보인다. 자료가 하나라도 생기면 플레이어로 돌아간다.
-  const invite = !song.imageUrl && !song.clipUrl ? song.invite : undefined;
+  const invite = inviteOf(song);
   const notice = !song.clipUrl && !invite
     ? '음원이 아직 준비되지 않았습니다.'
     : state.failed
@@ -213,32 +212,8 @@ export function NumberIntro({ songs, heartsUrl }: { songs: NumberSong[]; heartsU
           aria-label="넘버 플레이어"
           className="mx-auto w-full max-w-[634px] overflow-hidden rounded-lg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:w-[var(--number-w)] low:flex low:!w-auto low:max-w-none low:self-start"
         >
-          {/*
-            받은 이미지(3:4)는 아래 30%에 제목·시간·하트·다운로드까지 플레이어 그림이 그려져 있다.
-            그대로 두면 눌리지 않는 가짜 버튼이 진짜 버튼 위에 하나 더 보이므로, 악보 종이가
-            끝나는 69.6% 지점까지만 보여준다. 파일은 자르지 않았다.
-            아래 조작부 배경의 시작색 #242A2A 는 그 지점의 이미지 배경색이라 이음매가 보이지 않는다.
-          */}
-          {invite ? (
-            <div className="relative aspect-[1268/1177] w-full bg-gradient-to-b from-[#101215] to-[#242A2A] [container-type:inline-size] lg:w-[var(--number-w)] lg:shrink-0 low:self-start">
-              <InviteArt motif={invite} />
-              {/* 글자 크기는 카드 폭을 따른다. 그림의 음표·안개 아래, 장식 별 위의 빈자리다. */}
-              <p className="absolute inset-x-0 top-[61%] break-keep text-center font-heir text-[7.4cqw] leading-[1.45] tracking-[-0.02em] text-ds-text">
-                이 곡은 <br />
-                <span className="text-ds-key2">공연장</span>에서 만나요!
-              </p>
-            </div>
-          ) : song.imageUrl ? (
-            <img
-              src={song.imageUrl}
-              alt={`${song.titleKo} 이미지`}
-              className="block aspect-[1268/1177] w-full object-cover object-top lg:w-[var(--number-w)] lg:shrink-0 low:self-start"
-            />
-          ) : (
-            <div className="flex aspect-[1268/1177] w-full lg:w-[var(--number-w)] lg:shrink-0 low:self-start items-center justify-center bg-ds-panel px-6 text-center font-heir text-[15px] leading-[2] text-ds-text/50">
-              이미지가 아직 등록되지 않았습니다.
-            </div>
-          )}
+          {/* 아래 조작부 배경의 시작색 #242A2A 는 이미지가 끝나는 지점의 배경색이라 이음매가 보이지 않는다. */}
+          <NumberArt song={song} className="lg:w-[var(--number-w)] lg:shrink-0 low:self-start" />
 
           <div className="bg-gradient-to-b from-[#242A2A] to-ds-panel pb-10 pt-6 lg:pb-[calc(var(--number-g)/2)] lg:pt-[var(--number-g)] low:flex low:w-[240px] low:shrink-0 low:flex-col low:justify-center">
             <div aria-live="polite" className="px-6 text-center text-ds-key2">

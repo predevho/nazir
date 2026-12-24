@@ -1,7 +1,8 @@
 /**
- * 넘버 소개의 곡 목록. 제목은 시안 `넘버 소개`에서 그대로 옮겼다.
+ * 넘버 소개의 기본 곡 목록. 제목은 시안 `넘버 소개`에서 그대로 옮겼다.
+ * 운영에서는 관리자가 고친 값(0018 의 number_songs)이 먼저다 — lib/numbers.ts.
  *
- * 5·6번은 이미지와 클립을 아직 받지 못해 비워 두었다. 받으면 INVITES 에서 그 번호를 뺀다.
+ * 5·6번은 이미지와 클립을 아직 받지 못해 비워 두었다. 받으면 관리자에서 올린다.
  * 클립은 저장소에 넣지 않고 Supabase Storage 의 공개 버킷 `numbers` 에 01.mp3 처럼 올린다.
  * 주소를 알면 누구나 받을 수 있으므로 원곡 전체가 아니라 짧게 자른 음원만 올린다.
  */
@@ -44,11 +45,10 @@ const TITLES: [ko: string, en: string][] = [
 /** 이미지를 받지 못한 곡 번호와 그 자리에 둘 초대 그림. */
 const INVITES: Record<number, InviteMotif> = { 5: 'light', 6: 'moon' };
 
-/** 곡 번호의 공개 클립 주소. Supabase 설정이 없는 로컬에서는 null. */
-function clipUrl(n: number): string | null {
+/** 버킷 안의 파일 이름 → 공개 주소. 값이 없거나 Supabase 설정이 없는 로컬에서는 null. */
+export function clipSrc(path: string | null): string | null {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!base || INVITES[n]) return null;
-  return `${base}/storage/v1/object/public/numbers/${String(n).padStart(2, '0')}.mp3`;
+  return base && path ? `${base}/storage/v1/object/public/numbers/${path}` : null;
 }
 
 export const NUMBER_SONGS: NumberSong[] = TITLES.map(([titleKo, titleEn], i) => ({
@@ -56,6 +56,28 @@ export const NUMBER_SONGS: NumberSong[] = TITLES.map(([titleKo, titleEn], i) => 
   titleKo,
   titleEn,
   imageUrl: INVITES[i + 1] ? null : `/images/number-${i + 1}.webp`,
-  clipUrl: clipUrl(i + 1),
+  clipUrl: INVITES[i + 1] ? null : clipSrc(`${String(i + 1).padStart(2, '0')}.mp3`),
   ...(INVITES[i + 1] && { invite: INVITES[i + 1] }),
 }));
+
+/** number_songs 의 한 행. */
+export type NumberSongRow = {
+  id: string;
+  title_ko: string;
+  title_en: string;
+  image_url: string | null;
+  clip_path: string | null;
+};
+
+/** 관리자가 저장한 행 → 곡. 초대 그림의 종류는 코드에만 있다. */
+export function numberSongFromRow(row: NumberSongRow): NumberSong {
+  const invite = NUMBER_SONGS.find((s) => s.id === row.id)?.invite;
+  return {
+    id: row.id,
+    titleKo: row.title_ko,
+    titleEn: row.title_en,
+    imageUrl: row.image_url || null,
+    clipUrl: clipSrc(row.clip_path),
+    ...(invite && { invite }),
+  };
+}

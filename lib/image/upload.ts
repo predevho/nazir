@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 
-export type PhotoKind = 'characters' | 'people';
+export type PhotoKind = 'characters' | 'people' | 'numbers';
 
 const BUCKET = 'images';
 

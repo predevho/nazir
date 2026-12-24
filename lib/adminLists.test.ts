@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { ADMIN_LISTS } from './adminLists';
 
 describe('ADMIN_LISTS', () => {
-  it('단순 목록 6종을 정의한다', () => {
+  it('목록 7종을 정의한다', () => {
     expect(Object.keys(ADMIN_LISTS).sort()).toEqual(
-      ['budget', 'characters', 'facts', 'letters', 'prayers', 'timeline'].sort()
+      ['budget', 'characters', 'facts', 'letters', 'numbers', 'prayers', 'timeline'].sort()
     );
   });
   it('테이블 매핑이 정확하다', () => {

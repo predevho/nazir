@@ -5,6 +5,7 @@ import { emailToUsername } from '@/lib/adminUsername';
 import { ADMIN_LISTS } from '@/lib/adminLists';
 import { getVisitStats } from './visitStats';
 import { NumberHearts } from './NumberHearts';
+import { getNumberSongs } from '@/lib/numbers';
 import { barHeights } from '@/lib/visits';
 import { logout } from './actions';
 
@@ -82,7 +83,7 @@ export default async function AdminPage() {
         {heartError ? (
           <p className="text-sm text-ds-text/50">넘버 하트 집계 준비 중입니다.</p>
         ) : (
-          <NumberHearts counts={heartCounts} />
+          <NumberHearts counts={heartCounts} songs={await getNumberSongs()} />
         )}
       </div>
       <div className="grid gap-3 mb-10">

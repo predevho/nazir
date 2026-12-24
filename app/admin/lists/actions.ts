@@ -38,13 +38,18 @@ export async function saveList(_prev: SaveState, formData: FormData): Promise<Sa
     };
     for (const c of config.columns) {
       const v = String(r[c.key] ?? '');
-      row[c.key] = c.type === 'image' ? (v || null) : v;
+      row[c.key] = c.type === 'image' || c.type === 'clip' ? (v || null) : v;
     }
     return row;
   });
 
   const { error: upErr } = await supabase.from(config.table).upsert(desired);
   if (upErr) return { ok: false, message: `저장 실패: ${upErr.message}` };
+
+  if (config.fixed) {
+    revalidatePath('/', 'layout');
+    return { ok: true, message: '저장되었습니다. 공개 페이지에 반영됩니다.' };
+  }
 
   const keep = new Set(desired.map((r) => r.id as string));
   const { data: existing, error: selErr } = await supabase.from(config.table).select('id');

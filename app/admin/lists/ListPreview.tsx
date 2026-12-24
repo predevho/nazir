@@ -17,7 +17,9 @@ import { FactsCard } from '@/components/about/FactsCard';
 import { CharacterCards } from '@/components/about/CharacterCards';
 import { PrayerCard } from '@/components/join/PrayerCard';
 import { LetterCarousel } from '@/components/about/LetterCarousel';
+import { NumberArt } from '@/components/number/NumberArt';
 import { letterAspect } from '@/content/about';
+import { numberSongFromRow, type NumberSongRow } from '@/content/numbers';
 
 /** 총액·안내 문구처럼 카드에는 나오지만 이 목록이 갖고 있지 않은 값. 문구 편집 화면 소관이다. */
 export type PreviewSite = { budgetTotal: string; prayerNote: string };
@@ -124,6 +126,23 @@ function Rendered({ config, rows, site }: { config: ListConfig; rows: Row[]; sit
         </div>
       );
     }
+
+    case 'numbers':
+      // 플레이어째 그리면 편집할 때마다 음악이 나온다. 그림 자리와 제목만 공개 화면과 같게 보인다.
+      return (
+        <ol className="m-0 grid list-none grid-cols-2 gap-4 p-0">
+          {rows.map((r, i) => {
+            const song = numberSongFromRow(r as NumberSongRow);
+            return (
+              <li key={song.id} className="text-center font-heir text-ds-key2">
+                <NumberArt song={song} className="rounded-lg" />
+                <p className="mt-2 text-[14px] font-bold leading-[1.4]">{i + 1}. {song.titleKo}</p>
+                <p lang="en" className="text-[12px] leading-[1.4]">{song.titleEn}</p>
+              </li>
+            );
+          })}
+        </ol>
+      );
 
     default:
       return null;

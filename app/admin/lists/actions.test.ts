@@ -48,4 +48,13 @@ describe('saveList', () => {
     expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
     expect(res.ok).toBe(true);
   });
+
+  it('곡 수가 정해진 넘버는 고치기만 하고 행을 지우지 않는다', async () => {
+    const row = { id: 'number-5', title_ko: '새 제목', title_en: 'New', image_url: '', clip_path: 'number-5.mp3?v=1' };
+    const res = await saveList({ ok: false, message: '' }, fd('numbers', [row]));
+    expect(upsert.mock.calls[0][0]).toEqual([{ ...row, image_url: null, sort_order: 0 }]);
+    expect(deleteIn).not.toHaveBeenCalled();
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
+    expect(res.ok).toBe(true);
+  });
 });

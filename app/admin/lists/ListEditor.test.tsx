@@ -140,3 +140,13 @@ describe('ListEditor — 찾기·거르기·페이지', () => {
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
   });
 });
+
+it('넘버는 제목·이미지·음원을 고칠 수 있고 곡을 더하거나 지우는 버튼은 없다', () => {
+  const rows = [{ id: 'number-1', title_ko: '나지르 선서', title_en: 'The Nazir Pledge', image_url: '/images/number-1.webp', clip_path: '01.mp3' }];
+  const { container } = render(<ListEditor site={PREVIEW_SITE} config={ADMIN_LISTS.numbers} initialRows={rows} />);
+  expect(screen.getByDisplayValue('나지르 선서')).toBeInTheDocument();
+  expect(container.querySelector('input[type=file][accept^="image/"]')).toBeInTheDocument();
+  expect(container.querySelector('input[type=file][accept="audio/mpeg"]')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '+ 행 추가' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '행 삭제' })).toBeNull();
+});

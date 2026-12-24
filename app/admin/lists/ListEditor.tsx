@@ -3,6 +3,7 @@ import { useActionState, useState } from 'react';
 import type { ListConfig } from '@/lib/adminLists';
 import { saveList, type SaveState } from './actions';
 import { PhotoField } from './PhotoField';
+import { ClipField } from './ClipField';
 import { ListToolbar } from './ListToolbar';
 import { ListPager } from './ListPager';
 import { ListPreview, type PreviewSite } from './ListPreview';
@@ -126,14 +127,18 @@ export function ListEditor({
               {/* 모아 보기 중에는 잠근다. 보이는 자리와 저장되는 자리가 달라 결과를 예측할 수 없다. */}
               <button type="button" onClick={() => move(row._key, -1)} disabled={grouped || vi === 0} aria-label="위로 이동" title={grouped ? '모아 보기 중에는 순서를 바꿀 수 없습니다' : undefined} className="px-2 py-1 text-ds-text/70 disabled:opacity-30 hover:opacity-80">↑</button>
               <button type="button" onClick={() => move(row._key, 1)} disabled={grouped || vi === visible.length - 1} aria-label="아래로 이동" title={grouped ? '모아 보기 중에는 순서를 바꿀 수 없습니다' : undefined} className="px-2 py-1 text-ds-text/70 disabled:opacity-30 hover:opacity-80">↓</button>
-              <button type="button" onClick={() => removeRow(row._key)} aria-label="행 삭제" className="px-2 py-1 text-[13px] text-red-400/80 hover:text-red-400">삭제</button>
+              {!config.fixed && (
+                <button type="button" onClick={() => removeRow(row._key)} aria-label="행 삭제" className="px-2 py-1 text-[13px] text-red-400/80 hover:text-red-400">삭제</button>
+              )}
             </div>
           </div>
           {config.columns.map((c) => (
             <label key={c.key} className="flex flex-col gap-1">
               <span className="text-[11px] tracking-[0.1em] text-ds-text/50">{c.label}</span>
               {c.type === 'image' ? (
-                <PhotoField kind="characters" id={row.id} value={row[c.key] ?? ''} onChange={(url) => setVal(row._key, c.key, url)} />
+                <PhotoField kind={c.photo?.kind ?? 'characters'} maxPx={c.photo?.maxPx} id={row.id} value={row[c.key] ?? ''} onChange={(url) => setVal(row._key, c.key, url)} />
+              ) : c.type === 'clip' ? (
+                <ClipField id={row.id} value={row[c.key] ?? ''} onChange={(path) => setVal(row._key, c.key, path)} />
               ) : c.type === 'textarea' ? (
                 <>
                   <textarea
@@ -160,7 +165,9 @@ export function ListEditor({
         );
       })}
       <ListPager page={result.page} pages={result.pages} onChange={(page) => setView((v) => ({ ...v, page }))} />
-      <button type="button" onClick={addRow} className="min-h-[44px] border border-dashed border-ds-key2/40 text-ds-key2 text-sm rounded-sm hover:bg-ds-key2/[0.08]">+ 행 추가</button>
+      {!config.fixed && (
+        <button type="button" onClick={addRow} className="min-h-[44px] border border-dashed border-ds-key2/40 text-ds-key2 text-sm rounded-sm hover:bg-ds-key2/[0.08]">+ 행 추가</button>
+      )}
       <div className="flex items-center gap-4 sticky bottom-0 bg-ds-bg/90 backdrop-blur py-4">
         <button type="submit" disabled={pending} className="min-h-[48px] px-6 bg-ds-key2 text-ds-key1 font-medium rounded-sm hover:opacity-90 transition-colors disabled:opacity-60">
           {pending ? '저장 중…' : '저장'}
