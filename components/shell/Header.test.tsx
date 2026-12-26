@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Header } from './Header';
+import { TICKET_URL } from '@/content/nav';
 
 const { pathname } = vi.hoisted(() => ({ pathname: { current: '/about' } }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
@@ -55,6 +56,30 @@ describe('Header', () => {
       ),
     ).toBe(true);
   });
+  it('예매 바로가기는 PC·모바일 모두 후원 바로가기 왼쪽에 두고 예매처로 새 창을 연다', async () => {
+    const user = userEvent.setup();
+    pathname.current = '/';
+    render(<Header supportFormUrl="https://forms.gle/example" />);
+    await user.click(screen.getByRole('button', { name: '메뉴 열기' }));
+    const tickets = screen.getAllByRole('link', { name: '예매 바로가기' });
+    const supports = screen.getAllByRole('link', { name: '후원 바로가기' });
+    expect(tickets).toHaveLength(2);
+    tickets.forEach((ticket, i) => {
+      expect(ticket).toHaveAttribute('href', TICKET_URL);
+      expect(ticket).toHaveAttribute('target', '_blank');
+      expect(ticket.getAttribute('rel')).toContain('noopener');
+      // 같은 묶음 안에서 예매가 후원보다 앞(왼쪽)에 온다
+      expect(ticket.parentElement).toBe(supports[i].parentElement);
+      expect(
+        ticket.compareDocumentPosition(supports[i]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+  });
+
+  it('예매처 주소는 공식 예매 사이트다', () => {
+    expect(TICKET_URL).toBe('https://nazirticket.com/');
+  });
+
   it('로고 자리에 심볼 이미지가 들어가고, 이름은 aria-label 이 맡는다', () => {
     // 예전에는 글자 'N' 이었다. 이미지에는 alt 를 비워 두고 링크의 aria-label 로
     // "나지르 홈"을 전한다 — 둘 다 읽으면 스크린리더가 같은 말을 두 번 한다.

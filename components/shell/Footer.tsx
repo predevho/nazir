@@ -10,17 +10,25 @@ import type { SiteContent } from '@/content/types';
  *
  * 연락처는 마스킹하지 않는다 — Figma 코멘트 #47(대표 확인 완료).
  */
-function Column({ title, children }: { title: string; children: React.ReactNode }) {
+function Column({
+  title,
+  className = '',
+  children,
+}: {
+  title: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col">
-      <h2 className="font-heir text-[26px] leading-none text-ds-text">{title}</h2>
-      <hr className="mt-6 border-0 border-t-[0.5px] border-white" />
+    <div className={`grid min-w-0 grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-t border-white/30 pt-4 sm:flex sm:flex-col sm:items-stretch sm:border-0 sm:pt-0 ${className}`}>
+      <h2 className="font-heir text-[16px] leading-normal sm:text-[22px] sm:leading-none text-ds-text md:text-[26px]">{title}</h2>
+      <hr className="hidden sm:block sm:mt-4 border-0 border-t-[0.5px] border-white md:mt-6" />
       {/*
         모바일에서만 줄 간격을 벌린다. 링크 높이가 23px라 손가락으로 옆줄을 누르기 쉬운데,
         시안이 이 목록을 24px 간격으로 못 박아 두어 링크 자체를 키울 수는 없다.
         [&>a]:py-1 로 링크의 눌리는 높이만 39px로 올리고, 데스크톱은 시안 그대로 둔다.
       */}
-      <div className="mt-6 flex flex-col gap-3 font-heir text-[15px] text-ds-text [&>a]:py-1 md:gap-2 md:[&>a]:py-0">
+      <div className="flex flex-col gap-2 break-keep [overflow-wrap:anywhere] sm:mt-4 md:mt-6 font-heir text-[14px] sm:text-[15px] text-ds-text [&>a]:py-1 md:[&>a]:py-0">
         {children}
       </div>
     </div>
@@ -55,7 +63,12 @@ export function Footer({ site }: { site?: SiteContent }) {
           </p>
         </div>
 
-        <div className="mt-14 grid gap-16 md:grid-cols-3">
+        {/*
+          12/26 QA: 모바일 푸터가 너무 길었다(세 컬럼이 64px 간격으로 한 줄씩 쌓임).
+          모바일은 제목과 내용을 가로로 나란히 두고, 640px 부터 2열(후원하기는 아래 줄 전체),
+          768px 부터 시안의 3열로 편다. 링크의 눌리는 높이(py-1)는 그대로 둔다.
+        */}
+        <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-5 sm:mt-10 sm:gap-y-10 sm:grid-cols-2 md:mt-14 md:grid-cols-3 md:gap-16">
           <Column title="문의">
             <p>
               대표 {site?.contactName ?? '정은수'} |{' '}
@@ -70,14 +83,18 @@ export function Footer({ site }: { site?: SiteContent }) {
               인스타그램 | Pray Sound
             </a>
             <a href={site?.instagramMusical ?? '#'} target="_blank" rel="noopener">
-              인스타그램 | &lt;나지르&gt;
+              인스타그램 | &lt;나지르: 구별된 자들&gt;
             </a>
+            {/*
+              나지르 전용 유튜브 채널은 주소가 아직 정해지지 않았다(12/26 QA).
+              정해지기 전에는 Pray Sound 채널만 둔다 — 짐작한 주소를 넣지 않는다.
+            */}
             <a href={site?.youtube ?? '#'} target="_blank" rel="noopener">
               유튜브 | Pray Sound
             </a>
           </Column>
 
-          <Column title="후원하기">
+          <Column title="후원하기" className="sm:col-span-2 md:col-span-1">
             <a href={site?.supportFormUrl ?? '#'} target="_blank" rel="noopener">
               후원 구글폼 바로가기
             </a>

@@ -76,8 +76,8 @@ describe('JoinSectionPage', () => {
     await show('schedule');
     const done = content.timeline.filter((t) => t.status === '완료').length;
     const rest = content.timeline.length - done;
-    expect(screen.getByRole('button', { name: `⌄ 외 ${done - 5}개의 기록 더보기` })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: `⌄ 외 ${rest - 5}개의 기록 더보기` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `외 ${done - 5}개의 기록 더보기` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `외 ${rest - 5}개의 기록 더보기` })).toBeInTheDocument();
   });
 
   it('shows the budget total and item names without amounts', async () => {

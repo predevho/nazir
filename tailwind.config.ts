@@ -21,11 +21,11 @@ export default {
       fontFamily: {
         // 시안 폰트. 파일은 public/fonts/ (README.md 참고), 없으면 아래 대체 폰트로 렌더링된다.
         heir: ["'Heir of Light'", 'serif'],
-        griun: ["'Griun Gossi'", 'serif'],
+        note: ["'UhBee KeongKeong'", "'Griun Gossi'", 'serif'],
         // 페이지 제목 아래 소개 문단 전용 고딕. 'Nazir Sans' 는 globals.css 의 @font-face
         // (애플은 내장 Apple SD Gothic Neo, 그 외는 Pretendard). 나머지 본문은 font-heir.
         desc: ["'Nazir Sans'", "'Apple SD Gothic Neo'", 'Pretendard', "'Noto Sans KR'", 'sans-serif'],
-        // 작품 소개의 시놉시스 본문 전용. Pretendard Regular(400).
+        // 작품 소개의 로그라인·시놉시스 본문용. Pretendard Regular(400).
         read: ["'Nazir Read'", 'Pretendard', "'Apple SD Gothic Neo'", "'Noto Sans KR'", 'sans-serif'],
         // 비밀번호 칸 전용. 가림 문자만 * 로 그리고 안내 글자(placeholder)는 빛의계승자로 나온다.
         mask: ["'Password Mask'", "'Heir of Light'", 'serif'],

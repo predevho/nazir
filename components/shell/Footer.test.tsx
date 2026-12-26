@@ -27,6 +27,23 @@ describe('Footer', () => {
     expect(screen.getByText(/3333-23-3584437/)).toBeInTheDocument();
   });
 
+  it('더 알아보기 링크 라벨과 주소 (12/26 QA)', () => {
+    render(<Footer site={content.site} />);
+    expect(screen.getByRole('link', { name: '인스타그램 | Pray Sound' })).toHaveAttribute(
+      'href',
+      content.site.instagramMain,
+    );
+    expect(
+      screen.getByRole('link', { name: '인스타그램 | <나지르: 구별된 자들>' }),
+    ).toHaveAttribute('href', content.site.instagramMusical);
+    // 나지르 전용 유튜브는 아직 주소가 정해지지 않았다 — Pray Sound 채널만 둔다
+    expect(screen.getByRole('link', { name: '유튜브 | Pray Sound' })).toHaveAttribute(
+      'href',
+      content.site.youtube,
+    );
+    expect(screen.queryByRole('link', { name: /유튜브 \| <?나지르/ })).toBeNull();
+  });
+
   it('renders without site content', () => {
     render(<Footer />);
     expect(screen.getByRole('heading', { name: '문의' })).toBeInTheDocument();

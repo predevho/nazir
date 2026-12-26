@@ -14,10 +14,10 @@ export function synopsisParagraphs(text: string): string[] {
   return sentences.length === 3 ? sentences : [source];
 }
 
-/** 소개 03의 시놉시스 본문. 긴 글이라 이 자리만 명조 대신 Pretendard Regular 로 읽힌다. */
+/** 소개 03의 시놉시스 본문. 로그라인과 같은 본문 서체를 쓴다. */
 export function Synopsis({ text }: { text: string }) {
   return (
-    <div className="mt-2 grid gap-[var(--work-para,12px)] text-left font-read text-[16px] font-normal leading-[var(--work-read,1.8)] tracking-[-0.02em] text-ds-text">
+    <div className="mt-3 grid gap-[var(--work-para,12px)] text-left font-read text-[16px] font-normal leading-[var(--work-read,1.8)] tracking-[-0.02em] text-ds-text">
       {synopsisParagraphs(text).map((p, i) => (
         <p key={i} className="m-0 whitespace-pre-line break-keep">
           {p}

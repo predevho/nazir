@@ -150,7 +150,7 @@ export default async function AboutSectionPage({ params }: { params: Promise<{ s
                 <FactsCard facts={site.facts} />
                 <div className={`${CARD_BOX} !py-[var(--work-pad,20px)] border-ds-key2/40`}>
                   <h2 className={`${CARD_TITLE} text-ds-key2`}>로그라인</h2>
-                  <p className="mt-2 whitespace-pre-line text-balance break-keep font-heir text-[17px] leading-[1.6] text-ds-text sm:text-[18px]">
+                  <p className="mt-3 whitespace-pre-line text-balance break-keep font-read text-[16px] font-normal leading-[var(--work-read,1.8)] tracking-[-0.02em] text-ds-text">
                     {site.logline}
                   </p>
                   <hr className="my-[var(--work-hr,16px)] border-0 border-t border-ds-key2/25" />

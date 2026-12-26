@@ -23,7 +23,7 @@ export function BudgetCard({ total, items }: { total: string; items: BudgetItem[
       <h2 className={`flex flex-wrap gap-x-[0.3em] gap-y-2 ${CARD_TITLE} text-ds-key2`}>
         <span>총 제작 예산 :</span> <span>{total}</span>
       </h2>
-      <hr className="mt-3 border-0 border-t-[0.5px] border-ds-key2" />
+      <hr className="mt-5 border-0 border-t-[0.5px] border-ds-key2" />
       <ul className="m-0 grid list-none grid-cols-2 p-0">
         {items.map((b, i) => (
           <li

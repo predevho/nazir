@@ -14,3 +14,9 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/join', label: '후원과 기도' },
   { to: '/guestbook', label: '응원 게시판' },
 ];
+
+/**
+ * 공연 예매처. 헤더의 `예매 바로가기`(PC·모바일)가 연다 — 12/26 QA.
+ * 관리자에서 고치는 값이 아니라 고정 주소라 여기 둔다.
+ */
+export const TICKET_URL = 'https://nazirticket.com/';

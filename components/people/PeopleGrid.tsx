@@ -40,9 +40,9 @@ export function PeopleGrid({ members }: { members: PeopleMember[] }) {
                   <span className="font-heir text-[12px] text-ds-key1/50">사진</span>
                 )}
               </div>
-              <div className="flex flex-[9] flex-col items-center justify-center gap-1 px-2 text-ds-key1">
+              <div className="flex flex-[9] flex-col items-center justify-center gap-2 px-2 sm:gap-1 text-ds-key1">
                 {role && <span className="font-heir text-[12px] leading-none opacity-75">{role}</span>}
-                <span className="font-heir text-[18px] leading-none">{m.name}</span>
+                <span className="font-heir text-[16px] leading-none sm:text-[18px]">{m.name}</span>
               </div>
             </Link>
           </li>

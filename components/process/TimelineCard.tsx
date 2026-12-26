@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { Chevron } from '@/components/ui/Chevron';
 import type { TimelineEvent } from '@/content/types';
 import { CARD_BOX, CARD_TITLE } from '@/components/ui/card';
 import { TIMELINE_PREVIEW_COUNT } from '@/content/process';
@@ -72,9 +73,10 @@ export function TimelineCard({
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className={`tap-target mt-2 block w-full cursor-pointer font-heir text-[15px] leading-[1.5] ${muted} transition-opacity hover:opacity-70`}
+            className={`tap-target mt-2 flex w-full items-center justify-center gap-1 cursor-pointer font-heir text-[15px] leading-[1.5] ${muted} transition-opacity hover:opacity-70`}
           >
-            ⌄ 외 {hidden}개의 기록 더보기
+            <Chevron dir="right" className="rotate-90" />
+            외 {hidden}개의 기록 더보기
           </button>
         </>
       )}

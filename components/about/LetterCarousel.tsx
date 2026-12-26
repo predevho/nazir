@@ -192,7 +192,7 @@ export function LetterCarousel({
               src={current.imageUrl ?? ''}
               alt={alt}
               loading="lazy"
-              className="m-auto block h-auto w-auto max-w-[220vw] shrink-0 md:max-w-none"
+              className="m-auto block h-auto w-auto max-w-[220vw] shrink-0 md:max-w-[calc(100vw-2rem)]"
             />
           </div>
         </div>

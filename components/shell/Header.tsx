@@ -2,7 +2,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_ITEMS as items } from "@/content/nav";
+import { NAV_ITEMS as items, TICKET_URL } from "@/content/nav";
+
+const DESKTOP_CTA =
+  "flex h-[37px] w-36 items-center justify-center rounded-lg bg-ds-key2-fill font-heir text-[16px] leading-none text-ds-key1 transition-opacity hover:opacity-85";
+const MOBILE_CTA =
+  "flex h-12 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-lg bg-ds-key2-fill px-2 font-heir text-[16px] text-ds-key1";
 
 
 const isActive = (pathname: string, to: string) =>
@@ -50,7 +55,12 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
           />
         </Link>
 
-        <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-12 xl:flex">
+        {/*
+          12/26 QA로 CTA가 두 개(예매·후원, 296px)가 되면서 1280 화면에서는 절대 중앙 메뉴의
+          오른쪽 끝(≈1015px)이 CTA 시작(≈952px)을 덮는다. 그래서 xl 에서는 메뉴를 흐름 안에 두고
+          간격을 32px로 줄여 CTA가 밀어내게 하고, 자리가 넉넉한 2xl(1536+)부터만 정중앙·48px 간격으로 둔다.
+        */}
+        <ul className="hidden min-w-0 items-center gap-8 xl:mx-auto xl:flex 2xl:absolute 2xl:left-1/2 2xl:-translate-x-1/2 2xl:gap-12">
           {items.map((it) => {
             const active = isActive(pathname, it.to);
             return (
@@ -71,14 +81,25 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
           })}
         </ul>
 
-        <a
-          href={supportFormUrl ?? "#"}
-          target="_blank"
-          rel="noopener"
-          className="ml-auto hidden h-[37px] w-36 shrink-0 items-center justify-center rounded-lg bg-ds-key2-fill font-heir text-[16px] leading-none text-ds-key1 transition-opacity hover:opacity-85 xl:flex"
-        >
-          후원 바로가기
-        </a>
+        {/* 예매 바로가기는 후원 바로가기 왼쪽에 같은 모양으로 둔다(12/26 QA). */}
+        <div className="ml-auto hidden shrink-0 items-center gap-2 xl:flex 2xl:gap-3">
+          <a
+            href={TICKET_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${DESKTOP_CTA} shrink-0`}
+          >
+            예매 바로가기
+          </a>
+          <a
+            href={supportFormUrl ?? "#"}
+            target="_blank"
+            rel="noopener"
+            className={`${DESKTOP_CTA} shrink-0`}
+          >
+            후원 바로가기
+          </a>
+        </div>
 
         {/* 시안 모바일 GNB는 햄버거 24×16 하나뿐이다. */}
         <button
@@ -116,15 +137,30 @@ export function Header({ supportFormUrl }: { supportFormUrl?: string }) {
               );
             })}
           </ul>
-          <a
-            href={supportFormUrl ?? "#"}
-            target="_blank"
-            rel="noopener"
-            onClick={close}
-            className="mt-3 flex h-12 items-center justify-center rounded-lg bg-ds-key2-fill font-heir text-[16px] text-ds-key1"
-          >
-            후원 바로가기
-          </a>
+          {/*
+            모바일도 예매 → 후원 순서로 나란히 둔다. 각 버튼이 남은 폭을 반씩 나눠 갖고(flex-1 min-w-0)
+            글자가 길어도 줄바꿈되지 않게 해 320px 화면에서도 서로 겹치거나 밖으로 넘치지 않는다.
+          */}
+          <div className="mt-3 flex gap-2">
+            <a
+              href={TICKET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={close}
+              className={MOBILE_CTA}
+            >
+              예매 바로가기
+            </a>
+            <a
+              href={supportFormUrl ?? "#"}
+              target="_blank"
+              rel="noopener"
+              onClick={close}
+              className={MOBILE_CTA}
+            >
+              후원 바로가기
+            </a>
+          </div>
         </div>
       )}
     </header>

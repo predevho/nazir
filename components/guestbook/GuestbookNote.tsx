@@ -64,8 +64,8 @@ export function GuestbookNote({
           borderImage: `url(${background}) ${slice} fill round`,
         }}
       >
-        <p className="font-griun text-[15px] leading-none">{entry.name}</p>
-        <p className="my-4 whitespace-pre-line break-words text-center font-griun text-[20px] leading-[1.4]">
+        <p className="font-note text-[15px] leading-none">{entry.name}</p>
+        <p className="my-4 whitespace-pre-line break-words text-center font-note text-[20px] leading-[1.4]">
           {entry.message}
         </p>
 
@@ -76,10 +76,10 @@ export function GuestbookNote({
             <ul className="m-0 flex list-none flex-col gap-5 p-0">
               {replies.map((reply) => (
                 <li key={reply.id}>
-                  <p className="font-griun text-[14px] leading-none opacity-70">
+                  <p className="font-note text-[14px] leading-none opacity-70">
                     제작팀 · {formatNoteDate(reply.createdAt)}
                   </p>
-                  <p className="mt-2 whitespace-pre-line break-words break-keep font-griun text-[18px] leading-[1.5]">
+                  <p className="mt-2 whitespace-pre-line break-words break-keep font-note text-[18px] leading-[1.5]">
                     {reply.message}
                   </p>
                 </li>
@@ -106,7 +106,7 @@ export function GuestbookNote({
               >
                 <CommentIcon className="h-[21px] w-[21px]" />
                 {replies.length > 1 && (
-                  <span aria-hidden className="font-griun text-[14px] leading-none">
+                  <span aria-hidden className="font-note text-[14px] leading-none">
                     {replies.length}
                   </span>
                 )}
@@ -131,7 +131,7 @@ export function GuestbookNote({
                       className={`h-[21px] w-[21px] ${isHearted ? 'fill-current' : 'fill-none'}`}
                       filled={isHearted}
                     />
-                    <span aria-hidden className="font-griun text-[14px] leading-none">
+                    <span aria-hidden className="font-note text-[14px] leading-none">
                       제작팀
                     </span>
                   </span>
@@ -144,7 +144,7 @@ export function GuestbookNote({
                 className="flex items-center gap-1 leading-none text-ds-key1"
               >
                 <HeartIcon className="h-[21px] w-[21px]" />
-                <span aria-hidden className="font-griun text-[14px] leading-none">
+                <span aria-hidden className="font-note text-[14px] leading-none">
                   제작팀
                 </span>
               </span>
@@ -163,12 +163,12 @@ export function GuestbookNote({
                 삭제
               </button>
             )}
-            <p className="font-griun text-[15px] leading-none">{formatNoteDate(entry.createdAt)}</p>
+            <p className="font-note text-[15px] leading-none">{formatNoteDate(entry.createdAt)}</p>
           </div>
         </div>
         {deleting && <DeleteNoteForm entryId={entry.id} onClose={() => setDeleting(false)} />}
         {heartAction && !heartState.ok && heartState.message && (
-          <p role="alert" className="mt-2 font-griun text-[13px] leading-[1.4] text-ds-text/70">
+          <p role="alert" className="mt-2 font-note text-[13px] leading-[1.4] text-ds-text/70">
             {heartState.message}
           </p>
         )}

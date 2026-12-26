@@ -24,6 +24,14 @@
        url('/fonts/HeirOfLight-Bold.ttf') format('truetype');
 }
 @font-face {
+  font-family: 'UhBee KeongKeong';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/UhBeeKeongKeong.ttf') format('truetype');
+}
+
+@font-face {
   font-family: 'Griun Gossi';
   font-style: normal;
   font-weight: 400;
@@ -60,7 +68,7 @@
   unicode-range: U+20-FF, U+2010-203F, U+20A9, U+20AC, U+2122, U+2190-2193, U+25CB, U+25CF, U+3000-302F, U+AC00-D7A3;
 }
 
-/* 작품 소개의 시놉시스 본문 전용 Regular. 'Nazir Sans' 에 400 을 얹으면 그 패밀리를 굵게 쓰는
+/* 작품 소개의 로그라인·시놉시스 본문용 Regular. 'Nazir Sans' 에 400 을 얹으면 그 패밀리를 굵게 쓰는
    다른 화면(메인 카드 설명 등)의 굵기가 함께 바뀌므로 패밀리를 따로 둔다. */
 @font-face {
   font-family: 'Nazir Read';

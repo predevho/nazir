@@ -15,7 +15,7 @@ import type { LandingCard } from '@/content/landing';
  */
 export function LandingCards({ cards }: { cards: LandingCard[] }) {
   return (
-    <ul className="grid grid-cols-1 gap-3 xl:grid-cols-5">
+    <ul className="mx-auto grid max-w-[640px] grid-cols-1 gap-3 xl:max-w-none xl:grid-cols-5">
       {cards.map((c) => (
         <li key={c.to}>
           <Link
@@ -24,17 +24,17 @@ export function LandingCards({ cards }: { cards: LandingCard[] }) {
           >
             <span
               aria-hidden
-              className="h-[88px] w-[88px] shrink-0 bg-contain bg-center bg-no-repeat xl:h-[100px] xl:w-full"
+              className="h-[64px] w-[64px] min-[375px]:h-[88px] min-[375px]:w-[88px] shrink-0 bg-contain bg-center bg-no-repeat xl:h-[100px] xl:w-full"
               style={{ backgroundImage: `url(${c.icon})` }}
             />
-            <span className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center xl:flex-none xl:gap-2">
-              <span className="break-keep font-heir text-[22px] leading-tight xl:text-[25px]">{c.title}</span>
+            <span className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center xl:flex-none xl:gap-2">
+              <span className="break-keep font-heir text-[20px] leading-tight xl:text-[25px]">{c.title}</span>
               {/*
                 부제는 어절 단위로만 끊고 두 줄이 되면 길이를 고르게 나눈다.
                 가운뎃점은 앞말에 붙여 줄 첫머리에 오지 않게 한다. 카드가 가장 좁은
                 1280~1365 에서는 0.5px 줄여 가장 긴 부제도 한 줄에 넣는다.
               */}
-              <span className="text-balance break-keep font-heir text-[13px] leading-tight xl:text-[12.5px] min-[1366px]:text-[13px]">{c.subtitle.replaceAll(' ·', '\u00a0·')}</span>
+              <span className="text-balance break-keep font-heir text-[13px] leading-snug xl:text-[12.5px] min-[1366px]:text-[13px]">{c.subtitle.replaceAll(' ·', '\u00a0·')}</span>
               {/*
                 시안은 10px / 불투명도 0.5 였지만 대비가 낮아 흐릿하게 보였다. 12px / 0.85 로 올려
                 제목 25 > 부제 13 > 설명 12 의 위계를 지킨다. 굵기는 이 설명만 700이다.

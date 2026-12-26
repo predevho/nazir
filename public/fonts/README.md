@@ -6,12 +6,13 @@
 |---|---|---|
 | `HeirOfLight-Regular.otf` | 814KB | 로드 확인 |
 | `HeirOfLight-Bold.otf` | 828KB | 로드 확인 |
+| [UhBeeKeongKeong.ttf](https://uhb.kr/uhbeefont/keongkeong/) | 779KB | 응원 쪽지용 어비 컹컹체 Regular (어비 송태민) |
 | `GriunGossi-Regular.woff2` | 2.68MB | 로드 확인 |
 | `Pretendard-ExtraLight-ko.woff2` | 175KB | 소개 문단용 대체 폰트(애플 기기는 내장 Apple SD Gothic Neo 사용) |
-| `Pretendard-Regular-ko.woff2` | 178KB | 작품 소개의 시놉시스 본문 전용(그 화면에서만 내려받음) |
+| `Pretendard-Regular-ko.woff2` | 178KB | 작품 소개의 로그라인·시놉시스 본문용(그 화면에서만 내려받음) |
 | `Pretendard-*-ext.woff2` | 568·593KB | 위 두 파일에 없는 드문 글자. 화면에 나올 때만 내려받음 |
 
-합계 5.8MB. 아래는 재설치·교체가 필요할 때의 안내입니다.
+합계 약 6.6MB. 아래는 재설치·교체가 필요할 때의 안내입니다.
 
 ---
 
